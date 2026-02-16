@@ -54,18 +54,66 @@ export interface Course {
   published_at?: string
 }
 
+/**
+ * Course overview response (flattened shape returned by API `course/overview`).
+ *
+ * Matches payload that includes course metadata, module summaries, and
+ * lightweight assignment/quiz counts.
+ */
+export interface CourseOverviewResponse {
+  id: number | string
+  title: string
+  description?: string | null
+  modules: ModuleOverview[]
+  assignments?: AssignmentSummary[] | null
+  quizzes?: unknown | null
+  assignments_count?: number
+  quizzes_count?: number
+  progress: {
+    percent: number
+    completed_lessons: number
+    total_lessons: number
+  }
+  next_lesson_id?: number | string | null
+}
+
 export interface CourseOverview {
   course: Course
   modules: ModuleSummary[]
   progress: CourseProgressSummary
   next_lesson?: LessonPreview | null
   enrollment_id?: string
+  // optional fields present in some API responses
+  assignments?: AssignmentSummary[] | null
+  assignments_count?: number
+  quizzes?: unknown | null
+  quizzes_count?: number
+  next_lesson_id?: number | string | null
+}
+
+export interface ModuleOverview {
+  id: number | string
+  title: string
+  order: number
+  lessons_count: number
+  completed_count: number
+  percent: number
+  next_lesson?: LessonPreview | null
+  is_locked?: boolean
+}
+
+export interface AssignmentSummary {
+  id: number | string
+  title: string
+  unlock_after_module_id?: number
+  is_locked?: boolean
 }
 
 export interface CourseProgressSummary {
   total_lessons: number
   completed_lessons: number
   progress_percentage: number
+  percent?: number
 }
 
 export interface CreateCourseRequest {

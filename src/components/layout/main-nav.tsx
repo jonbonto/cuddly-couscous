@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { ThemeToggle } from '@/components/layout/theme-toggle'
 
 export function MainNav() {
   const pathname = usePathname()
@@ -70,6 +71,7 @@ export function MainNav() {
         </nav>
 
         <div className="flex items-center space-x-4">
+          <ThemeToggle />
           {user ? (
             <>
               <Link href="/profile">

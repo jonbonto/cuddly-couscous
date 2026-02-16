@@ -30,13 +30,22 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    const requestUrl = error.config?.url || (error.request && (error.request as any).responseURL)
+
+    // Avoid redirect loop for auth endpoints — when the user is attempting
+    // to log in/register, we should surface API errors to the UI instead of
+    // forcing a navigation back to the login page.
+    const isAuthEndpoint = typeof requestUrl === 'string' && /\/auth\/(login|register|forgot-password)/i.test(requestUrl)
+
+    if (status === 401 && !isAuthEndpoint) {
       // Unauthorized - clear token and redirect to login
       clearAuthToken()
       if (typeof window !== 'undefined') {
         window.location.href = '/auth/login'
       }
     }
+
     return Promise.reject(error)
   }
 )

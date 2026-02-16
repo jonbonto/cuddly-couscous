@@ -47,6 +47,52 @@ describe('learnApi', () => {
     expect(result.next_lesson).toBeNull()
   })
 
+  it('should map flattened overview response into legacy CourseOverview shape', async () => {
+    const flatOverview = {
+      id: 1,
+      title: 'React Foundation',
+      description: 'react foundation wifor beginner level',
+      modules: [
+        {
+          id: 1,
+          title: 'Javascript es6',
+          order: 0,
+          lessons_count: 1,
+          completed_count: 0,
+          percent: 0,
+          next_lesson: {
+            id: 1,
+            title: 'string',
+            type: 'video',
+            duration: 0,
+            order: 0,
+            is_locked: false,
+          },
+          is_locked: false,
+        },
+      ],
+      assignments: [
+        { id: 1, title: 'string', unlock_after_module_id: 0, is_locked: false },
+      ],
+      quizzes: null,
+      assignments_count: 1,
+      quizzes_count: 0,
+      progress: { percent: 0, completed_lessons: 0, total_lessons: 2 },
+      next_lesson_id: 1,
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: flatOverview })
+
+    const result = await learnApi.getCourseOverview('course-1')
+
+    expect(result.course.title).toBe('React Foundation')
+    expect(result.modules).toHaveLength(1)
+    expect(result.modules[0].total_lessons).toBe(1)
+    expect(result.progress.progress_percentage).toBe(0)
+    expect(result.next_lesson).not.toBeNull()
+    expect(result.next_lesson?.id).toBe('1')
+  })
+
   it('should fetch lesson detail by lesson id', async () => {
     const lesson = {
       id: 'lesson-1',
