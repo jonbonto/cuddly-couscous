@@ -6,7 +6,7 @@ export const enrollmentsApi = {
    * Get user's enrollments
    */
   list: async (): Promise<PaginatedResponse<Enrollment>> => {
-    return apiRequest('get', '/enrollments')
+    return apiRequest('get', '/me/enrollments')
   },
 
   /**

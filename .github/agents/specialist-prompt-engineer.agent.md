@@ -1,7 +1,7 @@
 ---
 name: Specialist - Prompt Engineer
 description: Expert AI prompt engineer for authoring world-class agent definitions
-model: Gemini 3 Pro (Preview) (copilot)
+model: Gemini 3 Flash (Preview) (copilot)
 tools: ['execute', 'read', 'edit', 'search', 'web/fetch', 'todo']
 infer: true
 handoffs:

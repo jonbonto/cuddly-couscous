@@ -1,7 +1,7 @@
 ---
 name: Specialist - Code Documentation
 description: TSDoc and inline comments expert - documents code logic and APIs
-model: Gemini 3 Pro (Preview) (copilot)
+model: Gemini 3 Flash (Preview) (copilot)
 tools: ['execute/runInTerminal', 'read', 'edit', 'search', 'todo']
 infer: true
 handoffs:

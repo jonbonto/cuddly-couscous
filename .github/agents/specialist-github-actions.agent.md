@@ -1,7 +1,7 @@
 ---
 name: Specialist - GitHub Actions
 description: Author and update GitHub Action workflows for this repository
-model: Gemini 3 Pro (Preview) (copilot)
+model: Gemini 3 Flash (Preview) (copilot)
 tools: ['execute', 'read', 'edit', 'search', 'web/fetch', 'github/*']
 infer: true
 handoffs:

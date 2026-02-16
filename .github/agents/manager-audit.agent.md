@@ -1,7 +1,7 @@
 ---
 name: Manager - Audit
 description: Orchestrates codebase audits for structure, code smells, tests, and docs with persistent plan documents
-model: Claude Opus 4.5 (copilot)
+model: Claude Haiku 4.5 (copilot)
 tools: ['execute', 'read', 'edit', 'search', 'web/fetch', 'playwright/*', 'agent/runSubagent', 'todo']
 infer: false
 handoffs:

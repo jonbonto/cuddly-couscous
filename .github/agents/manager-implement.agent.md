@@ -1,7 +1,7 @@
 ---
 name: Manager - Implement
 description: Implements plan documents with atomic state updates and seamless resumability
-model: GPT-5.2-Codex (copilot)
+model: GPT-5.3-Codex (copilot)
 tools: ['execute/testFailure', 'execute/runInTerminal', 'read', 'edit', 'search', 'web', 'playwright/*', 'agent', 'todo']
 infer: false
 handoffs:

@@ -1,7 +1,7 @@
 ---
 name: Specialist - Test
 description: Testing expert for unit tests (Vitest) and E2E tests (Playwright)
-model: Gemini 3 Pro (Preview) (copilot)
+model: Gemini 3 Flash (Preview) (copilot)
 tools: ['execute/runInTerminal', 'read', 'edit', 'search', 'web', 'todo']
 infer: true
 handoffs:

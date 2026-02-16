@@ -1,7 +1,7 @@
 ---
 name: Specialist - Performance
 description: Expert in algorithmic complexity, memory management, and UI rendering performance
-model: Gemini 3 Pro (Preview) (copilot)
+model: Gemini 3 Flash (Preview) (copilot)
 tools: ['execute/runInTerminal', 'read', 'edit', 'search', 'web', 'playwright/*']
 infer: true
 handoffs:

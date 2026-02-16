@@ -29,7 +29,7 @@ export default function InstructorDashboard() {
     try {
       const response = await coursesApi.list({ limit: 100 })
       // Filter to show only user's courses
-      const myCourses = response.data.filter((c) => c.instructor_id === user?.id)
+      const myCourses = (response.data ?? []).filter((c) => c.instructor_id === user?.id)
       setCourses(myCourses)
     } catch (error) {
       console.error('Failed to load courses:', error)

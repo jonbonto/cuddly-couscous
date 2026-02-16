@@ -1,0 +1,102 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { learnApi } from './learn'
+
+vi.mock('@/lib/api-client', () => ({
+  apiRequest: vi.fn(),
+}))
+
+import { apiRequest } from '@/lib/api-client'
+
+const mockedApiRequest = vi.mocked(apiRequest)
+
+describe('learnApi', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('should return course overview when course has modules', async () => {
+    const mockOverview = {
+      course: { id: 'course-1', title: 'TypeScript Basics', status: 'published' },
+      modules: [{ id: 'module-1', title: 'Intro', lessons: [], order: 1 }],
+      progress: { total_lessons: 8, completed_lessons: 2, progress_percentage: 25 },
+      next_lesson: { id: 'lesson-3', title: 'Interfaces', is_completed: false, is_locked: false },
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: mockOverview })
+
+    const result = await learnApi.getCourseOverview('course-1')
+
+    expect(mockedApiRequest).toHaveBeenCalledWith('get', '/courses/course-1/overview')
+    expect(result).toEqual(mockOverview)
+  })
+
+  it('should support empty course overview boundary case', async () => {
+    const emptyOverview = {
+      course: { id: 'course-empty', title: 'Empty Course', status: 'published' },
+      modules: [],
+      progress: { total_lessons: 0, completed_lessons: 0, progress_percentage: 0 },
+      next_lesson: null,
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: emptyOverview })
+
+    const result = await learnApi.getCourseOverview('course-empty')
+
+    expect(result.modules).toHaveLength(0)
+    expect(result.progress.progress_percentage).toBe(0)
+    expect(result.next_lesson).toBeNull()
+  })
+
+  it('should fetch lesson detail by lesson id', async () => {
+    const lesson = {
+      id: 'lesson-1',
+      module_id: 'module-1',
+      title: 'Getting Started',
+      type: 'video',
+      order: 1,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: lesson })
+
+    const result = await learnApi.getLesson('lesson-1')
+
+    expect(mockedApiRequest).toHaveBeenCalledWith('get', '/lessons/lesson-1')
+    expect(result).toEqual(lesson)
+  })
+
+  it('should post progress updates with expected payload', async () => {
+    const progressPayload = {
+      position_seconds: 120,
+      duration_seconds: 600,
+      is_completed: false,
+    }
+
+    const progress = {
+      id: 'progress-1',
+      user_id: 'user-1',
+      lesson_id: 'lesson-1',
+      time_spent: 120,
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: progress })
+
+    const result = await learnApi.updateProgress('lesson-1', progressPayload)
+
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      'post',
+      '/lessons/lesson-1/progress',
+      progressPayload
+    )
+    expect(result).toEqual(progress)
+  })
+
+  it('should mark lesson as complete', async () => {
+    mockedApiRequest.mockResolvedValueOnce({ success: true, message: 'completed' })
+
+    const result = await learnApi.markLessonComplete('lesson-1')
+
+    expect(mockedApiRequest).toHaveBeenCalledWith('post', '/lessons/lesson-1/complete')
+    expect(result.success).toBe(true)
+  })
+})

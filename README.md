@@ -6,7 +6,7 @@ A scalable, modern learning management system built with Next.js 14, TypeScript,
 
 - **Authentication & Authorization**: JWT-based auth with role-based access control
 - **Course Management**: Create, publish, and manage courses with rich content
-- **Learning Experience**: Interactive course player with progress tracking
+- **Learning Experience**: End-to-end learning flow with lessons, quizzes, assignments, discussions, and certificates
 - **Instructor Dashboard**: Analytics and course management tools for instructors
 - **Admin Panel**: Platform-wide management and analytics
 - **Responsive Design**: Mobile-first, accessible UI
@@ -116,10 +116,13 @@ src/
 - Responsive course cards
 
 ### Learning Experience
-- Enrolled courses dashboard
-- Course player interface
-- Progress tracking
-- Course navigation
+- Course overview with module/lesson navigation
+- Lesson viewer with video keyboard controls and captions
+- Debounced progress sync with cross-tab updates
+- Quiz attempts with timer and accommodation pause mode
+- Assignment submission with text/file (10MB limit)
+- Course discussions (create thread, comment, close thread)
+- Certificate generation and verification
 
 ### Instructor Tools
 - Instructor dashboard
@@ -173,15 +176,12 @@ The frontend is designed to work with the backend API specified in `openapi.json
 ## 🚧 Next Steps for Enhancement
 
 ### Phase 1 Improvements
-- Add actual module and lesson display in course detail
-- Implement video player integration (Video.js or Plyr)
-- Add progress bar and completion tracking
-- Implement quiz and assignment components
+- Add richer markdown rendering with syntax highlighting and callouts
+- Add direct file-upload endpoint integration for assignment attachments
+- Add retry/offline recovery UX for progress syncing
 
 ### Phase 2 Features
 - Payment integration (Midtrans)
-- Certificate generation and download
-- Discussion forums
 - Notification system
 
 ### Phase 3 Features

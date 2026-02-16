@@ -1,7 +1,7 @@
 ---
 name: Manager - Plan
 description: Creates detailed implementation plans from specifications
-model: Claude Opus 4.5 (copilot)
+model: Claude Haiku 4.5 (copilot)
 tools: ['read', 'edit', 'search', 'web', 'agent/runSubagent', 'todo']
 infer: false
 handoffs:

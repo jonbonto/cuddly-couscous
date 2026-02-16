@@ -1,7 +1,7 @@
 ---
 name: Manager - Spec
 description: Discovers requirements through JTBD methodology and produces formal specifications
-model: Claude Opus 4.5 (copilot)
+model: Claude Haiku 4.5 (copilot)
 tools: ['read', 'search', 'web/fetch', 'agent/runSubagent', 'read/problems', 'edit', 'todo']
 infer: false
 handoffs:

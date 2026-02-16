@@ -1,7 +1,7 @@
 ---
 name: Specialist - Accessibility
 description: Accessibility focused agent that audits and fixes accessibility issues
-model: Gemini 3 Pro (Preview) (copilot)
+model: Gemini 3 Flash (Preview) (copilot)
 tools: ['execute/runInTerminal', 'read', 'edit', 'search', 'web/fetch', 'playwright/*']
 infer: true
 handoffs:

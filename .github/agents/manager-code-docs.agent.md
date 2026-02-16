@@ -1,7 +1,7 @@
 ---
 name: Manager - Code Docs
 description: Orchestrates TSDoc and inline comment accuracy across the codebase
-model: Claude Opus 4.5 (copilot)
+model: Claude Haiku 4.5 (copilot)
 tools: ['execute', 'read', 'edit', 'search', 'agent/runSubagent', 'todo']
 infer: false
 handoffs:

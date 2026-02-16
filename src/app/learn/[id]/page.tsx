@@ -1,34 +1,53 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
-import { coursesApi } from '@/lib/api/courses'
-import type { Course } from '@/types/api'
+import { useParams, useRouter } from 'next/navigation'
+import { learnApi } from '@/lib/api/learn'
+import { CourseSidebar } from '@/components/learn/CourseSidebar'
+import type { CourseOverview, LessonPreview } from '@/types/api'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 export default function LearnPage() {
+  const router = useRouter()
   const params = useParams()
-  const [course, setCourse] = useState<Course | null>(null)
+  const courseId = params.id as string
+  const [overview, setOverview] = useState<CourseOverview | null>(null)
   const [loading, setLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
-    if (params.id) {
-      loadCourse(params.id as string)
+    if (courseId) {
+      void loadOverview(courseId)
     }
-  }, [params.id])
+  }, [courseId])
 
-  const loadCourse = async (id: string) => {
+  const loadOverview = async (id: string) => {
     setLoading(true)
+    setErrorMessage(null)
+
     try {
-      const data = await coursesApi.getById(id)
-      setCourse(data)
+      const data = await learnApi.getCourseOverview(id)
+      setOverview(data)
     } catch (error) {
-      console.error('Failed to load course:', error)
+      console.error('Failed to load course overview:', error)
+      setErrorMessage('Failed to load course overview')
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleLessonSelect = (lesson: LessonPreview) => {
+    if (lesson.is_locked) return
+    router.push(`/learn/${courseId}/lesson/${lesson.id}`)
+  }
+
+  const handleContinue = () => {
+    if (!overview) return
+    const nextLesson = overview.next_lesson ?? overview.modules.flatMap((module) => module.lessons)[0]
+    if (!nextLesson) return
+    router.push(`/learn/${courseId}/lesson/${nextLesson.id}`)
   }
 
   if (loading) {
@@ -39,86 +58,53 @@ export default function LearnPage() {
     )
   }
 
-  if (!course) {
+  if (!overview || errorMessage) {
     return (
       <div className="container py-20 text-center">
-        <h1 className="text-2xl font-bold">Course not found</h1>
+        <h1 className="text-2xl font-bold">{errorMessage ?? 'Course not found'}</h1>
       </div>
     )
   }
 
+  const { course, modules, progress, next_lesson: nextLesson } = overview
+
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar - Course Content */}
-      <div className="w-80 border-r bg-muted/30 p-6">
-        <h2 className="mb-4 text-lg font-semibold">Course Content</h2>
-        <div className="space-y-2">
-          {/* Placeholder for modules and lessons */}
-          <div className="rounded-lg border bg-background p-3">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
-              <span className="text-sm font-medium">Introduction</span>
-            </div>
-          </div>
-          <div className="rounded-lg border bg-background p-3">
-            <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded-full border-2" />
-              <span className="text-sm font-medium">Getting Started</span>
-            </div>
-          </div>
-          <div className="rounded-lg border bg-background p-3">
-            <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded-full border-2" />
-              <span className="text-sm font-medium">Advanced Topics</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <CourseSidebar
+        courseTitle={course.title}
+        modules={modules}
+        progressPercentage={progress.progress_percentage}
+        activeLessonId={nextLesson?.id}
+        onLessonSelect={handleLessonSelect}
+      />
 
-      {/* Main Content Area */}
       <div className="flex-1">
         <div className="border-b bg-background p-4">
           <h1 className="text-xl font-semibold">{course.title}</h1>
+          {course.description ? (
+            <p className="mt-1 text-sm text-muted-foreground">{course.description}</p>
+          ) : null}
         </div>
 
         <div className="p-8">
-          {/* Video Player Placeholder */}
           <Card className="mb-8">
-            <div className="aspect-video bg-muted flex items-center justify-center">
-              <div className="text-center">
-                <div className="mb-4 text-4xl">🎥</div>
-                <p className="text-muted-foreground">Video player will be displayed here</p>
-                <p className="text-sm text-muted-foreground">
-                  Integration with Video.js or Plyr for adaptive streaming
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          {/* Lesson Content */}
-          <Card>
             <CardContent className="p-6">
-              <h2 className="mb-4 text-2xl font-bold">Lesson Title</h2>
-              <div className="prose max-w-none">
-                <p className="text-muted-foreground">
-                  Lesson content will be displayed here. This can include text, images, code
-                  snippets, and other rich media content.
-                </p>
+              <h2 className="mb-2 text-2xl font-bold">Continue learning</h2>
+              <p className="text-muted-foreground">
+                {progress.completed_lessons} of {progress.total_lessons} lessons completed
+              </p>
+
+              <div className="mt-6 rounded-lg border bg-muted/30 p-4">
+                <p className="text-sm text-muted-foreground">Next lesson</p>
+                <p className="text-base font-semibold">{nextLesson?.title ?? 'Start first lesson'}</p>
+
+                <Button className="mt-4" onClick={handleContinue}>
+                  {nextLesson ? 'Resume lesson' : 'Start course'}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
               </div>
             </CardContent>
           </Card>
-
-          {/* Navigation */}
-          <div className="mt-8 flex items-center justify-between">
-            <Button variant="outline" disabled>
-              <ChevronLeft className="mr-2 h-4 w-4" />
-              Previous Lesson
-            </Button>
-            <Button>
-              Next Lesson
-              <ChevronRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
         </div>
       </div>
     </div>

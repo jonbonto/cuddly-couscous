@@ -1,7 +1,7 @@
 ---
 name: Manager - Markdown Docs
 description: Orchestrates markdown documentation accuracy and sync with codebase
-model: Claude Sonnet 4.5 (copilot)
+model: Claude Haiku 4.5 (copilot)
 tools: ['execute', 'read', 'edit', 'search', 'web/fetch', 'agent/runSubagent', 'todo']
 infer: false
 handoffs:

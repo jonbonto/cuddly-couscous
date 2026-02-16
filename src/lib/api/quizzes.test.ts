@@ -1,0 +1,104 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { quizzesApi } from './quizzes'
+
+vi.mock('@/lib/api-client', () => ({
+  apiRequest: vi.fn(),
+}))
+
+import { apiRequest } from '@/lib/api-client'
+
+const mockedApiRequest = vi.mocked(apiRequest)
+
+describe('quizzesApi', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('should fetch quiz detail by id', async () => {
+    const quiz = {
+      id: 'quiz-1',
+      lesson_id: 'lesson-1',
+      title: 'Checkpoint Quiz',
+      passing_score: 70,
+      max_attempts: 3,
+      can_attempt: true,
+      questions: [],
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: quiz })
+
+    const result = await quizzesApi.getQuiz('quiz-1')
+
+    expect(mockedApiRequest).toHaveBeenCalledWith('get', '/quizzes/quiz-1')
+    expect(result).toEqual(quiz)
+  })
+
+  it('should start a quiz attempt', async () => {
+    const attempt = {
+      id: 'attempt-1',
+      user_id: 'user-1',
+      quiz_id: 'quiz-1',
+      score: null,
+      started_at: '2026-02-16T00:00:00Z',
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: attempt })
+
+    const result = await quizzesApi.startAttempt('quiz-1')
+
+    expect(mockedApiRequest).toHaveBeenCalledWith('post', '/quizzes/quiz-1/attempts')
+    expect(result).toEqual(attempt)
+  })
+
+  it('should submit attempt when timer expires (auto submit edge case)', async () => {
+    const payload = {
+      answers: [{ question_id: 'q1', selected_option_ids: ['opt-a'] }],
+      time_spent_seconds: 900,
+      auto_submitted: true,
+    }
+
+    const submissionResult = {
+      attempt: {
+        id: 'attempt-1',
+        user_id: 'user-1',
+        quiz_id: 'quiz-1',
+        score: 60,
+        is_passed: false,
+        started_at: '2026-02-16T00:00:00Z',
+        completed_at: '2026-02-16T00:15:00Z',
+      },
+      score: 60,
+      passed: false,
+      correct_answers: 3,
+      total_questions: 5,
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: submissionResult })
+
+    const result = await quizzesApi.submitAttempt('quiz-1', 'attempt-1', payload)
+
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      'post',
+      '/quizzes/quiz-1/attempts/attempt-1/submit',
+      payload
+    )
+    expect(result.passed).toBe(false)
+  })
+
+  it('should handle max-attempts reached boundary from API response', async () => {
+    mockedApiRequest.mockRejectedValueOnce({
+      success: false,
+      error: {
+        code: 'MAX_ATTEMPTS_REACHED',
+        message: 'You have reached the maximum attempts for this quiz.',
+      },
+    })
+
+    await expect(quizzesApi.startAttempt('quiz-1')).rejects.toMatchObject({
+      success: false,
+      error: {
+        code: 'MAX_ATTEMPTS_REACHED',
+      },
+    })
+  })
+})
