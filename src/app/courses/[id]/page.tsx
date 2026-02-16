@@ -184,7 +184,7 @@ export default function CourseDetailPage() {
       {/* Course Content */}
       <div className="container py-12">
         <div className="lg:pr-80">
-          <h2 className="mb-6 text-2xl font-bold">What you'll learn</h2>
+          <h2 className="mb-6 text-2xl font-bold">What you&apos;ll learn</h2>
           <div className="space-y-4">
             <p className="text-muted-foreground">
               Course curriculum and modules will be displayed here once enrolled.

@@ -4,6 +4,7 @@ A scalable, modern learning management system built with Next.js 14, TypeScript,
 
 ## 🚀 Features
 
+- **Automatic Video Captions**: Copilot SDK powered captions with WCAG 2.1 AA target and manual upload fallback (see `docs/GUIDE-instructor-captions.md`)
 - **Authentication & Authorization**: JWT-based auth with role-based access control
 - **Course Management**: Create, publish, and manage courses with rich content
 - **Learning Experience**: End-to-end learning flow with lessons, quizzes, assignments, discussions, and certificates
@@ -118,6 +119,7 @@ src/
 ### Learning Experience
 - Course overview with module/lesson navigation
 - Lesson viewer with video keyboard controls and captions
+- On-demand caption generation for lessons that provide caption tracks
 - Debounced progress sync with cross-tab updates
 - Quiz attempts with timer and accommodation pause mode
 - Assignment submission with text/file (10MB limit)

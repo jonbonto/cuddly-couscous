@@ -53,6 +53,10 @@ describe('learnApi', () => {
       module_id: 'module-1',
       title: 'Getting Started',
       type: 'video',
+      captions_url: 'https://cdn.example.com/captions/lesson-1.vtt',
+      transcript_text: 'Welcome to this lesson',
+      captions_status: 'ready',
+      captions_generated_at: '2026-02-16T10:00:00Z',
       order: 1,
       created_at: '2026-01-01T00:00:00Z',
     }
@@ -63,6 +67,7 @@ describe('learnApi', () => {
 
     expect(mockedApiRequest).toHaveBeenCalledWith('get', '/lessons/lesson-1')
     expect(result).toEqual(lesson)
+    expect(result.captions_status).toBe('ready')
   })
 
   it('should post progress updates with expected payload', async () => {

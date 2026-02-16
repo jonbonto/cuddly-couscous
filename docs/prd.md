@@ -41,6 +41,16 @@ PRD ini menjadi acuan utama bagi **Product, Engineering, Design, dan QA**.
 * Live streaming capabilities (Phase 3+)
 * Built-in video conferencing (integrate with Zoom/Teams)
 
+### 1.5 Phase 2 Update: Auto Captions
+
+- Auto-generated captions are prioritized into Phase 2 delivery.
+- Captions support WCAG-relevant accessibility outcomes, including:
+  - **1.2.2 Captions (Prerecorded)**
+  - **1.3.4 Orientation**
+  - **1.4.3 Contrast (Minimum)**
+  - **4.1.2 Name, Role, Value**
+- Delivery includes auto generation + manual upload fallback for instructors.
+
 ---
 
 ## 2. Stakeholders

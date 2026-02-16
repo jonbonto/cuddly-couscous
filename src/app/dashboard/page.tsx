@@ -32,7 +32,7 @@ export default function DashboardPage() {
         items.map(async (enr) => {
           try {
             const prog = await enrollmentsApi.getProgress(enr.id)
-            return { ...enr, progress: prog }
+            return { ...enr, progress: prog.progress_percentage }
           } catch (err) {
             // if progress endpoint fails, return enrollment as-is
             return enr
@@ -128,12 +128,12 @@ export default function DashboardPage() {
                     <div className="mb-4">
                       <div className="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Progress</span>
-                        <span className="font-medium">{enrollment.progress.progress_percentage}%</span>
+                        <span className="font-medium">{enrollment.progress}%</span>
                       </div>
                       <div className="mt-2 h-2 w-full rounded-full bg-muted">
                         <div
                           className="h-full rounded-full bg-primary transition-all"
-                          style={{ width: `${Math.max(0, Math.min(100, enrollment.progress.progress_percentage))}%` }}
+                          style={{ width: `${Math.max(0, Math.min(100, enrollment.progress))}%` }}
                         />
                       </div>
                     </div>
@@ -150,7 +150,7 @@ export default function DashboardPage() {
           <Card>
             <CardContent className="py-12 text-center">
               <p className="mb-4 text-muted-foreground">
-                You haven't enrolled in any courses yet
+                You haven&apos;t enrolled in any courses yet
               </p>
               <Link href="/courses">
                 <Button>Browse Courses</Button>

@@ -15,13 +15,19 @@ export interface VideoPlayerProps {
   onProgress?: (positionSeconds: number) => void
 }
 
-export type VideoShortcutAction = 'toggle-play' | 'toggle-mute' | 'fullscreen' | null
+export type VideoShortcutAction =
+  | 'toggle-play'
+  | 'toggle-mute'
+  | 'fullscreen'
+  | 'toggle-captions'
+  | null
 
 /** Maps supported keyboard shortcuts to video actions. */
 export function mapVideoShortcutAction(key: string): VideoShortcutAction {
   if (key === ' ' || key.toLowerCase() === 'k') return 'toggle-play'
   if (key.toLowerCase() === 'm') return 'toggle-mute'
   if (key.toLowerCase() === 'f') return 'fullscreen'
+  if (key.toLowerCase() === 'c') return 'toggle-captions'
   return null
 }
 
@@ -38,6 +44,11 @@ export function VideoPlayer({
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
+  const [captionsEnabled, setCaptionsEnabled] = useState(Boolean(captionsSrc))
+
+  useEffect(() => {
+    setCaptionsEnabled(Boolean(captionsSrc))
+  }, [captionsSrc])
 
   useEffect(() => {
     const videoElement = videoRef.current
@@ -88,6 +99,16 @@ export function VideoPlayer({
     }
   }
 
+  const toggleCaptions = () => {
+    const videoElement = videoRef.current
+    if (!videoElement || videoElement.textTracks.length === 0) return
+
+    const firstTrack = videoElement.textTracks[0]
+    const nextEnabled = !captionsEnabled
+    firstTrack.mode = nextEnabled ? 'showing' : 'hidden'
+    setCaptionsEnabled(nextEnabled)
+  }
+
   const handleShortcut = async (event: KeyboardEvent<HTMLDivElement>) => {
     const action = mapVideoShortcutAction(event.key)
     if (!action) return
@@ -100,6 +121,11 @@ export function VideoPlayer({
 
     if (action === 'toggle-mute') {
       toggleMute()
+      return
+    }
+
+    if (action === 'toggle-captions') {
+      toggleCaptions()
       return
     }
 

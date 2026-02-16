@@ -86,6 +86,22 @@ LLMs may wrap JSON in markdown - use multi-strategy extraction in `parseJSONResp
 2. Find JSON by brace matching (`{` to `}`)
 3. Direct parse as final fallback
 
+### AI: Copilot SDK Captions
+
+Use `generateCaptions()` in `src/lib/copilot/captions.ts` for video-caption generation.
+
+- Input: `videoUrl`, `lessonId`
+- Output: `CaptionGenerationResult` with WebVTT + transcript or structured error
+- Auth dependency: must call `getGitHubToken()` from `@/lib/github/client`
+- Error handling:
+  - SDK unavailable → `SDK_NOT_CONFIGURED` (graceful fallback to manual upload)
+  - Timeout (>120s) → `TIMEOUT`
+  - Malformed output → `MALFORMED_RESPONSE`
+- Retry strategy in job handler: exponential backoff, max 3 attempts
+- S3 contract: `lessons/{lessonId}/captions.vtt`, signed URLs valid for 24h, retention indefinite
+
+@see `src/lib/copilot/captions.ts`
+
 ## Code Organization
 
 | Path | Purpose |

@@ -10,6 +10,8 @@ describe('mapVideoShortcutAction', () => {
     expect(mapVideoShortcutAction('M')).toBe('toggle-mute')
     expect(mapVideoShortcutAction('f')).toBe('fullscreen')
     expect(mapVideoShortcutAction('F')).toBe('fullscreen')
+    expect(mapVideoShortcutAction('c')).toBe('toggle-captions')
+    expect(mapVideoShortcutAction('C')).toBe('toggle-captions')
   })
 
   it('should return null for unsupported keys', () => {

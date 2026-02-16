@@ -149,7 +149,7 @@ export default function LessonPage() {
               <VideoPlayer
                 src={lesson.content ?? ''}
                 title={lesson.title}
-                captionsSrc={`${lesson.content ?? ''}.vtt`}
+                captionsSrc={lesson.captions_url}
                 onProgress={publishProgress}
                 onEnded={handleMarkComplete}
               />

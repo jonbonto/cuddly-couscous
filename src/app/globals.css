@@ -73,4 +73,9 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  video::cue {
+    color: hsl(var(--primary-foreground));
+    background-color: hsl(var(--background) / 0.85);
+  }
 }

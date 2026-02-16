@@ -92,12 +92,21 @@ export interface Module {
   lessons?: Lesson[]
 }
 
+/**
+ * Course lesson payload returned by API.
+ * @remarks Caption fields are optional for backward compatibility while backend rollout is in progress.
+ */
 export interface Lesson {
   id: string
   module_id: string
   title: string
   type: LessonType
   content?: string
+  captions_url?: string
+  transcript_text?: string
+  captions_status?: 'pending' | 'ready' | 'failed'
+  captions_generated_at?: string
+  captions_failed_reason?: string
   duration?: number
   order: number
   created_at: string
@@ -137,7 +146,7 @@ export interface Enrollment {
   status: EnrollmentStatus
   course?: Course
   /** Optional progress snapshot for the enrollment (fetched separately) */
-  progress?: CourseProgress
+  progress?: number
 }
 
 // Progress Types

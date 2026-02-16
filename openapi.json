@@ -1,0 +1,346 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Sinau API - Caption Generation",
+    "description": "API endpoints for automated video caption generation and management",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Sinau Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    },
+    {
+      "url": "https://api.sinau.local",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/api/lessons/{lessonId}/captions-status": {
+      "get": {
+        "tags": [
+          "Captions"
+        ],
+        "summary": "Get caption generation status",
+        "description": "Retrieve the current caption status for a lesson, including generation progress, completion timestamp, errors, and transcript text.",
+        "operationId": "getCaptionStatus",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The unique identifier for the lesson"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Caption status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptionStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lesson not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error retrieving caption status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{lessonId}/captions/upload": {
+      "post": {
+        "tags": [
+          "Captions"
+        ],
+        "summary": "Upload manual captions",
+        "description": "Upload a WebVTT or SRT caption file for a lesson. File is validated for format and size, then stored in S3 with signed URL for 24-hour access.",
+        "operationId": "uploadCaptions",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The unique identifier for the lesson"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Caption file (.vtt or .srt format, max 5MB)"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Captions uploaded and stored successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptionUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid file format or size exceeds limit (5MB)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lesson not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error uploading captions to S3",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{lessonId}/captions/regenerate": {
+      "post": {
+        "tags": [
+          "Captions"
+        ],
+        "summary": "Regenerate captions using Copilot SDK",
+        "description": "Queue a new caption generation job for the lesson. Returns immediately with a job tracking ID. Use GET /captions-status to poll for completion (typically < 120 seconds for 30-minute videos). Returns 409 Conflict if a generation job is already running.",
+        "operationId": "regenerateCaptions",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The unique identifier for the lesson"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Caption generation job accepted and queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptionRegenerateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lesson not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Caption generation job already in progress for this lesson",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error queuing caption generation job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CaptionStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "description": "Current caption generation status: 'pending' = generating, 'ready' = available for use, 'failed' = generation failed"
+          },
+          "captions_url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "Signed URL to WebVTT caption file (valid for 24 hours). Null if status is not 'ready'"
+          },
+          "captions_generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Timestamp when captions were generated or last regenerated (ISO 8601 format)"
+          },
+          "transcript_text": {
+            "type": "string",
+            "nullable": true,
+            "description": "Extracted transcript text from caption file. Useful for search and accessibility"
+          },
+          "captions_failed_reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Human-readable error message if status is 'failed'. Examples: 'No audio detected', 'Generation timeout (>120s)', 'SDK unavailable'"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CaptionUploadResponse": {
+        "type": "object",
+        "properties": {
+          "captions_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Signed URL to uploaded WebVTT file (valid for 24 hours)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready"
+            ],
+            "description": "Status is always 'ready' after successful upload"
+          },
+          "captions_generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of upload (ISO 8601 format)"
+          },
+          "transcript_text": {
+            "type": "string",
+            "description": "Extracted transcript text from uploaded file"
+          }
+        },
+        "required": [
+          "captions_url",
+          "status",
+          "captions_generated_at",
+          "transcript_text"
+        ]
+      },
+      "CaptionRegenerateResponse": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the queued caption generation job. Use for tracking and debugging."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ],
+            "description": "Job status is 'pending' upon acceptance. Poll GET /captions-status to monitor progress."
+          },
+          "estimatedCompletionTime": {
+            "type": "integer",
+            "description": "Estimated milliseconds until completion. Typical range: 10,000 ms - 120,000 ms (10 sec - 2 min for 30-minute videos)"
+          }
+        },
+        "required": [
+          "jobId",
+          "status"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type (e.g., 'ValidationError', 'NotFoundError', 'ConflictError')"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description"
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code for client-side error handling"
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ]
+      }
+    }
+  }
+}
