@@ -136,6 +136,8 @@ export interface Enrollment {
   completed_at?: string
   status: EnrollmentStatus
   course?: Course
+  /** Optional progress snapshot for the enrollment (fetched separately) */
+  progress?: CourseProgress
 }
 
 // Progress Types

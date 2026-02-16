@@ -25,7 +25,22 @@ export default function DashboardPage() {
     setLoading(true)
     try {
       const response = await enrollmentsApi.list()
-      setEnrollments(response.data || [])
+      const items = response.data || []
+
+      // Enrich enrollments with progress in parallel (best-effort)
+      const enriched = await Promise.all(
+        items.map(async (enr) => {
+          try {
+            const prog = await enrollmentsApi.getProgress(enr.id)
+            return { ...enr, progress: prog }
+          } catch (err) {
+            // if progress endpoint fails, return enrollment as-is
+            return enr
+          }
+        })
+      )
+
+      setEnrollments(enriched)
     } catch (error) {
       console.error('Failed to load enrollments:', error)
     } finally {
@@ -109,6 +124,21 @@ export default function DashboardPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {enrollment.progress ? (
+                    <div className="mb-4">
+                      <div className="flex items-center justify-between text-sm text-muted-foreground">
+                        <span>Progress</span>
+                        <span className="font-medium">{enrollment.progress.progress_percentage}%</span>
+                      </div>
+                      <div className="mt-2 h-2 w-full rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all"
+                          style={{ width: `${Math.max(0, Math.min(100, enrollment.progress.progress_percentage))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+
                   <Link href={`/learn/${enrollment.course_id}`}>
                     <Button className="w-full">Continue</Button>
                   </Link>
