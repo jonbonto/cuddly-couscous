@@ -1,6 +1,6 @@
 'use client'
 
-import { KeyboardEvent, useMemo, useRef } from 'react'
+import React, { KeyboardEvent, useMemo, useRef } from 'react'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { LessonPreview, ModuleSummary } from '@/types/api'
@@ -67,7 +67,15 @@ export function CourseSidebar({
         ) : (
           modules.map((module) => (
             <section key={module.id} className="space-y-2">
-              <h3 className="text-sm font-medium">{module.title}</h3>
+              <h3 className="text-sm font-medium flex items-center gap-2">
+                <span className="flex-1">{module.title}</span>
+                {module.progress_percentage === 100 ? (
+                  <>
+                    <CheckCircle2 className="h-4 w-4 text-green-600" aria-hidden="true" />
+                    <span className="sr-only">Module complete</span>
+                  </>
+                ) : null}
+              </h3>
               <ul className="space-y-1">
                 {module.lessons.map((lesson) => {
                   const isActive = lesson.id === activeLessonId

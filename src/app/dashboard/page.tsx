@@ -24,7 +24,7 @@ export default function DashboardPage() {
   const loadEnrollments = async () => {
     setLoading(true)
     try {
-      const response = await enrollmentsApi.list()
+      const response = await enrollmentsApi.list({ includeCourse: true })
       const items = response.data || []
 
       // Enrich enrollments with progress in parallel (best-effort)

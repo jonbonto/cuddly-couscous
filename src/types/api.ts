@@ -66,7 +66,7 @@ export interface CourseOverviewResponse {
   description?: string | null
   modules: ModuleOverview[]
   assignments?: AssignmentSummary[] | null
-  quizzes?: unknown | null
+  quizzes?: Quiz[] | null
   assignments_count?: number
   quizzes_count?: number
   progress: {
@@ -86,7 +86,7 @@ export interface CourseOverview {
   // optional fields present in some API responses
   assignments?: AssignmentSummary[] | null
   assignments_count?: number
-  quizzes?: unknown | null
+  quizzes?: Quiz[] | null
   quizzes_count?: number
   next_lesson_id?: number | string | null
 }

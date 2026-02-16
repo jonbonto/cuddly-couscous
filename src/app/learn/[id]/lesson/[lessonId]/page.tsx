@@ -174,6 +174,7 @@ export default function LessonPage() {
           nextLessonTitle={nextLesson?.title}
           onPrevious={previousLesson ? () => navigateToLesson(previousLesson) : undefined}
           onNext={nextLesson ? () => navigateToLesson(nextLesson) : undefined}
+          onMarkComplete={handleMarkComplete}
         />
       )}
     </div>

@@ -93,6 +93,32 @@ describe('learnApi', () => {
     expect(result.next_lesson?.id).toBe('1')
   })
 
+  it('should forward quizzes from flattened overview to CourseOverview', async () => {
+    const flatWithQuizzes = {
+      id: 2,
+      title: 'Course with quizzes',
+      description: null,
+      modules: [],
+      assignments: null,
+      quizzes: [
+        { id: 'q1', lesson_id: 'l1', title: 'Intro Quiz', passing_score: 70 },
+        { id: 'q2', lesson_id: 'l2', title: 'Final Quiz', passing_score: 80 },
+      ],
+      assignments_count: 0,
+      quizzes_count: 2,
+      progress: { percent: 0, completed_lessons: 0, total_lessons: 0 },
+      next_lesson_id: null,
+    }
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: flatWithQuizzes })
+
+    const result = await learnApi.getCourseOverview('course-2')
+
+    expect(result.quizzes).toHaveLength(2)
+    expect(result.quizzes_count).toBe(2)
+    expect(result.quizzes?.[0].title).toBe('Intro Quiz')
+  })
+
   it('should fetch lesson detail by lesson id', async () => {
     const lesson = {
       id: 'lesson-1',

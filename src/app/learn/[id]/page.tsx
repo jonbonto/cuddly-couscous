@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { learnApi } from '@/lib/api/learn'
 import { CourseSidebar } from '@/components/learn/CourseSidebar'
+import { QuizList } from '@/components/learn/QuizList'
 import type { CourseOverview, LessonPreview } from '@/types/api'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -105,6 +106,8 @@ export default function LearnPage() {
               </div>
             </CardContent>
           </Card>
+
+          <QuizList courseId={course.id} quizzes={overview.quizzes} />
         </div>
       </div>
     </div>

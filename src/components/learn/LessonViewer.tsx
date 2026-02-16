@@ -12,6 +12,7 @@ export interface LessonViewerProps {
   nextLessonTitle?: string
   onPrevious?: () => void
   onNext?: () => void
+  onMarkComplete?: () => void
 }
 
 function renderLessonContent(content: string) {
@@ -45,6 +46,7 @@ export function LessonViewer({
   nextLessonTitle,
   onPrevious,
   onNext,
+  onMarkComplete,
 }: LessonViewerProps) {
   const content = lesson.content ?? ''
   const isFileLesson = lesson.type === 'file'
@@ -76,6 +78,17 @@ export function LessonViewer({
           <ChevronLeft className="mr-2 h-4 w-4" />
           {previousLessonTitle ? `Previous: ${previousLessonTitle}` : 'Previous lesson'}
         </Button>
+
+        <div className="flex-1 flex items-center justify-center">
+          <Button
+            variant="secondary"
+            onClick={onMarkComplete}
+            disabled={!onMarkComplete}
+            data-testid="mark-complete"
+          >
+            Mark as complete
+          </Button>
+        </div>
 
         <Button disabled={!onNext} onClick={onNext}>
           {nextLessonTitle ? `Next: ${nextLessonTitle}` : 'Next lesson'}

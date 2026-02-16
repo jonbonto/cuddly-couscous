@@ -87,6 +87,12 @@ export const learnApi = {
         is_completed: false,
       } as LessonPreview)
       : null,
+      // forward optional aggregated data when present on the flattened response
+      assignments: flat.assignments ?? null,
+      assignments_count: typeof flat.assignments_count === 'number' ? flat.assignments_count : undefined,
+      quizzes: flat.quizzes ?? null,
+      quizzes_count: typeof flat.quizzes_count === 'number' ? flat.quizzes_count : undefined,
+      next_lesson_id: flat.next_lesson_id ?? undefined,
     }
   },
 

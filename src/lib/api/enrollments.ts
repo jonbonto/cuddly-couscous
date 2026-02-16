@@ -1,12 +1,32 @@
 import { apiRequest } from '@/lib/api-client'
+import { coursesApi } from '@/lib/api/courses'
 import type { Enrollment, CourseProgress, PaginatedResponse } from '@/types/api'
 
 export const enrollmentsApi = {
   /**
    * Get user's enrollments
+   * @param options.includeCourse - when true, attempt to populate `enrollment.course`
+   *   by fetching the course details when the backend response omits it.
    */
-  list: async (): Promise<PaginatedResponse<Enrollment>> => {
-    return apiRequest('get', '/me/enrollments')
+  list: async (options?: { includeCourse?: boolean }): Promise<PaginatedResponse<Enrollment>> => {
+    const response = await apiRequest<Array<Enrollment>>('get', '/me/enrollments')
+    if (!options?.includeCourse) return response
+
+    // best-effort: fetch course details for enrollments missing `course`
+    const { data = [] } = response
+    const enriched = await Promise.all(
+      data.map(async (enr) => {
+        if (enr.course) return enr
+        try {
+            const course = await coursesApi.getById(String(enr.course_id))
+            return { ...enr, course }
+          } catch (err) {
+            // If course fetch fails, return original enrollment unchanged
+            return enr
+          }
+      })
+    )
+    return { ...response, data: enriched }
   },
 
   /**

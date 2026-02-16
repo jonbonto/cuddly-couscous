@@ -15,6 +15,7 @@ export default function QuizPage() {
   const quizId = params.quizId as string
 
   const [loading, setLoading] = useState(true)
+  const [starting, setStarting] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [quiz, setQuiz] = useState<QuizDetail | null>(null)
   const [attemptId, setAttemptId] = useState<string | null>(null)
@@ -26,13 +27,10 @@ export default function QuizPage() {
       setLoading(true)
       setErrorMessage(null)
       try {
-        const [quizData, attempt] = await Promise.all([
-          quizzesApi.getQuiz(quizId),
-          quizzesApi.startAttempt(quizId),
-        ])
-
+        // Fetch quiz metadata only. Do NOT start an attempt automatically —
+        // user must explicitly start the quiz to create an attempt.
+        const quizData = await quizzesApi.getQuiz(quizId)
         setQuiz(quizData)
-        setAttemptId(attempt.id)
       } catch (error) {
         console.error('Failed to load quiz:', error)
         setErrorMessage('Unable to load quiz')
@@ -62,6 +60,21 @@ export default function QuizPage() {
       setErrorMessage('Quiz submission failed')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const handleStartAttempt = async () => {
+    setStarting(true)
+    setErrorMessage(null)
+
+    try {
+      const attempt = await quizzesApi.startAttempt(quizId)
+      setAttemptId(attempt.id)
+    } catch (err) {
+      console.error('Failed to start attempt:', err)
+      setErrorMessage('Unable to start quiz attempt')
+    } finally {
+      setStarting(false)
     }
   }
 
@@ -121,7 +134,22 @@ export default function QuizPage() {
             </p>
           </div>
 
-          <QuizForm quiz={quiz} accommodationMode onSubmit={handleSubmit} isSubmitting={submitting} />
+          {attemptId ? (
+            <QuizForm quiz={quiz} accommodationMode onSubmit={handleSubmit} isSubmitting={submitting} />
+          ) : (
+            <div className="rounded-lg border p-4">
+              <p className="text-sm text-muted-foreground">
+                When you start the quiz the timer will begin. Your answers will be automatically
+                submitted when time expires.
+              </p>
+
+              <div className="mt-4">
+                <Button onClick={handleStartAttempt} disabled={starting}>
+                  {starting ? 'Starting...' : 'Start quiz'}
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
