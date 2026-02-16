@@ -1,0 +1,1728 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "LMS API",
+    "version": "1.5.0",
+    "description": "Learning Management System REST API"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/v1",
+      "description": "Development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Authentication endpoints"
+    },
+    {
+      "name": "courses",
+      "description": "Course management"
+    },
+    {
+      "name": "modules",
+      "description": "Module management"
+    },
+    {
+      "name": "lessons",
+      "description": "Lesson management & progress"
+    },
+    {
+      "name": "enrollments",
+      "description": "Enrollment operations"
+    },
+    {
+      "name": "quizzes",
+      "description": "Quiz management & attempts"
+    },
+    {
+      "name": "assignments",
+      "description": "Assignments and submissions"
+    },
+    {
+      "name": "certificates",
+      "description": "Certificate generation & verification"
+    },
+    {
+      "name": "discussions",
+      "description": "Discussion threads & topics"
+    },
+    {
+      "name": "comments",
+      "description": "Comments on discussions"
+    },
+    {
+      "name": "announcements",
+      "description": "Course announcements"
+    },
+    {
+      "name": "notifications",
+      "description": "User notifications"
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Register a new user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password", "full_name"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "full_name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": ["learner", "instructor"],
+                    "default": "learner",
+                    "description": "Admin role cannot be created via public registration"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered successfully"
+          },
+          "403": {
+            "description": "Cannot create user with role 'admin' via public registration"
+          },
+          "409": {
+            "description": "Email already exists"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Login user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Request password reset link",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password reset requested (no email enumeration)." }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Reset password using token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token", "new_password"],
+                "properties": {
+                  "token": { "type": "string" },
+                  "new_password": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password reset successful" },
+          "400": { "description": "Invalid or expired token" }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Change password for authenticated user",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["current_password", "new_password"],
+                "properties": {
+                  "current_password": { "type": "string" },
+                  "new_password": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password changed" },
+          "400": { "description": "Invalid current password or bad request" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/courses": {
+      "get": {
+        "tags": ["courses"],
+        "summary": "List courses",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of courses"
+          }
+        }
+      },
+      "post": {
+        "tags": ["courses"],
+        "summary": "Create a new course",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title"],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Course created successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - requires instructor or admin role"
+          }
+        }
+      }
+    },
+    "/courses/{id}": {
+      "get": {
+        "tags": ["courses"],
+        "summary": "Get course by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course details"
+          },
+          "404": {
+            "description": "Course not found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["courses"],
+        "summary": "Update a course",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCourseRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Course updated" },
+          "400": { "description": "Bad request" },
+          "403": { "description": "Forbidden - not owner or lacks role" },
+          "404": { "description": "Course not found" }
+        }
+      },
+      "delete": {
+        "tags": ["courses"],
+        "summary": "Delete a course",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": {
+          "200": { "description": "Course deleted" },
+          "403": { "description": "Forbidden - not owner or lacks role" },
+          "404": { "description": "Course not found" }
+        }
+      }},
+    "/courses/{id}/overview": {
+      "get": {
+        "tags": ["courses"],
+        "summary": "Get course overview (modules, progress, next lesson)",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Course overview", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseOverview" }, "examples": { "example": { "value": { "id": 42, "title": "Intro to TypeScript", "description": "Learn the basics of TypeScript and static typing.", "modules": [ { "id": 1, "title": "Getting started", "order": 1, "lessons_count": 3, "completed_count": 1, "percent": 33.3333, "next_lesson": { "id": 2, "title": "Types", "type": "text", "duration": 600, "order": 2, "is_locked": false }, "is_locked": false } ], "assignments": [{ "id": 10, "title": "Final project", "unlock_after_module_id": 1, "is_locked": true }], "quizzes": [{ "id": 5, "title": "Quiz 1", "unlock_after_module_id": 1, "is_locked": false }], "assignments_count": 1, "quizzes_count": 1, "progress": { "percent": 33.3333, "completed_lessons": 1, "total_lessons": 3 }, "next_lesson_id": 2 } } } } }, "404": { "description": "Course not found" } } }
+      }
+    },
+    "/courses/{courseId}/enroll": {
+      "post": {
+        "tags": ["enrollments"],
+        "summary": "Enroll in a course",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Enrolled successfully"
+          },
+          "404": {
+            "description": "Course not found"
+          },
+          "409": {
+            "description": "Already enrolled"
+          }
+        }
+      }
+    },
+    "/courses/{courseId}/grading-policy": {
+      "put": {
+        "tags": ["courses"],
+        "summary": "Update course grading policy",
+        "operationId": "updateCourseGradingPolicy",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GradingPolicy" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Policy updated" }
+        }
+      }
+    },
+    "/me/enrollments": {
+      "get": {
+        "tags": ["enrollments"],
+        "summary": "Get user enrollments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of user enrollments"
+          }
+        }
+      }
+    },
+    "/courses/{courseId}/modules": {
+      "get": {
+        "tags": ["modules"],
+        "summary": "List modules for a course",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": { "200": { "description": "List of modules" } }
+      },
+      "post": {
+        "tags": ["modules"],
+        "summary": "Create a new module",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateModuleRequest" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Module created" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/courses/{courseId}/modules/{moduleId}/items/reorder": {
+      "post": {
+        "tags": ["modules"],
+        "summary": "Reorder items within a module",
+        "operationId": "reorderModuleItems",
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "item_id": { "type": "integer" },
+                    "type": { "type": "string", "enum": ["lesson", "quiz"] },
+                    "new_order_index": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Items reordered successfully" } }
+      }
+    },
+    "/modules/{id}": {
+      "put": {
+        "tags": ["modules"],
+        "summary": "Update a module",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateModuleRequest" } } } },
+        "responses": { "200": { "description": "Module updated" }, "403": { "description": "Forbidden - not owner or lacks role" }, "404": { "description": "Not found" } }
+      },
+      "delete": {
+        "tags": ["modules"],
+        "summary": "Delete a module",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Module deleted" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/modules/{moduleId}/lessons": {
+      "get": {
+        "tags": ["lessons"],
+        "summary": "List lessons in a module",
+        "parameters": [ { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "List of lessons" } }
+      },
+      "post": {
+        "tags": ["lessons"],
+        "summary": "Create a lesson",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateLessonRequest" } } } },
+        "responses": { "201": { "description": "Lesson created" }, "404": { "description": "Module not found" } }
+      }
+    },
+    "/lessons/{id}/progress": {
+      "post": {
+        "tags": ["lessons"],
+        "summary": "Update incremental lesson progress (position, completed)",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LessonProgressPayload" }, "examples": { "in-progress": { "value": { "lesson_id": 2, "position_seconds": 120, "completed": false } }, "completed": { "value": { "lesson_id": 2, "position_seconds": 600, "completed": true } } } } } },
+        "responses": { "200": { "description": "Progress updated", "content": { "application/json": { "examples": { "success": { "value": { "success": true } } } } } }, "404": { "description": "Not found" } }
+      }
+    },
+    "/lessons/{id}": {
+      "get": {
+        "tags": ["lessons"],
+        "summary": "Get lesson by id",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Lesson details", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Lesson" }, "examples": { "example": { "value": { "id": 2, "module_id": 1, "title": "Types", "type": "text", "content": "# Types\nThis lesson covers basic TypeScript types.", "video_url": null, "file_url": null, "duration": 10, "order": 2 } } } } }, "404": { "description": "Not found" } } }
+      },
+      "put": {
+        "tags": ["lessons"],
+        "summary": "Update a lesson",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateLessonRequest" } } } },
+        "responses": { "200": { "description": "Lesson updated" }, "404": { "description": "Not found" } }
+      },
+      "delete": {
+        "tags": ["lessons"],
+        "summary": "Delete a lesson",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Lesson deleted" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/lessons/{id}/upload-video": {
+      "post": {
+        "tags": ["lessons"],
+        "summary": "Upload video for a lesson",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": { "video": { "type": "string", "format": "binary" } },
+                "required": ["video"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Video uploaded and lesson updated",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UploadVideoResponse" } } }
+          },
+          "400": { "description": "Bad request" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/lessons/{id}/complete": {
+      "post": {
+        "tags": ["lessons"],
+        "summary": "Mark lesson as completed for current user",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Lesson marked completed" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/me/progress": {
+      "get": {
+        "tags": ["lessons"],
+        "summary": "Get current user's progress for a course",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "courseId", "in": "query", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Progress percent" }, "400": { "description": "Bad request" } }
+      }
+    },
+    "/courses/{courseId}/modules/{moduleId}/quizzes": {
+      "post": {
+        "tags": ["quizzes"],
+        "summary": "Create a quiz within a module",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateQuizRequest" } } }
+        },
+        "responses": { "201": { "description": "Quiz created as module item" }, "403": { "description": "Forbidden" }, "404": { "description": "Course or module not found" } }
+      }
+    },
+    "/quizzes/{id}": {
+      "get": {
+        "tags": ["quizzes"],
+        "summary": "Get quiz details",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Quiz with questions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QuizDetail" }, "examples": { "example": { "value": { "id": 5, "course_id": 42, "title": "Quiz 1", "description": "Short check of module 1", "passing_score": 70, "questions": [ { "id": "q1", "type": "single", "question": "Which of these is a TypeScript primitive?", "options": ["string", "table", "tree"], "correct_answer": "string", "explanation": "", "points": 10 } ] } } } } }, "404": { "description": "Not found" } } }
+      },
+      "put": {
+        "tags": ["quizzes"],
+        "summary": "Update a quiz",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateQuizRequest" } } }
+        },
+        "responses": { "200": { "description": "Quiz updated" }, "403": { "description": "Forbidden" }, "404": { "description": "Quiz not found" } }
+      },
+      "delete": {
+        "tags": ["quizzes"],
+        "summary": "Delete a quiz",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Quiz deleted" }, "403": { "description": "Forbidden" }, "404": { "description": "Quiz not found" } }
+      }
+    },
+    "/quizzes/{id}/attempts": {
+      "post": {
+        "tags": ["quizzes"],
+        "summary": "Start a quiz attempt",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "201": { "description": "Attempt started" }, "400": { "description": "Attempt limit reached" } }
+      }
+    },
+    "/quizzes/{id}/attempts/{attemptId}/submit": {
+      "post": {
+        "tags": ["quizzes"],
+        "summary": "Submit a quiz attempt",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "attemptId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SubmitQuizAttemptRequest" } } }
+        },
+        "responses": { "200": { "description": "Attempt graded" }, "404": { "description": "Attempt not found" } }
+      }
+    },
+    "/courses/{courseId}/assignments": {
+      "get": {
+        "tags": ["assignments"],
+        "summary": "List assignments for a course",
+        "parameters": [ { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "List of assignments" } }
+      },
+      "post": {
+        "tags": ["assignments"],
+        "summary": "Create an assignment",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateAssignmentRequest" } } }
+        },
+        "responses": { "201": { "description": "Assignment created" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/assignments/{id}": {
+      "get": {
+        "tags": ["assignments"],
+        "summary": "Get assignment by ID",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Assignment details" }, "404": { "description": "Assignment not found" } }
+      },
+      "put": {
+        "tags": ["assignments"],
+        "summary": "Update an assignment",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateAssignmentRequest" } } }
+        },
+        "responses": { "200": { "description": "Assignment updated" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/assignments/{id}/submit": {
+      "post": {
+        "tags": ["assignments"],
+        "summary": "Submit an assignment",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SubmitAssignmentRequest" } } }
+        },
+        "responses": { "201": { "description": "Submission created" }, "400": { "description": "Deadline passed" } }
+      }
+    },
+    "/assignments/{id}/submissions": {
+      "get": {
+        "tags": ["assignments"],
+        "summary": "List submissions for an assignment",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "List of submissions" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/assignments/{id}/submissions/{submissionId}/grade": {
+      "post": {
+        "tags": ["assignments"],
+        "summary": "Grade a submission",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "submissionId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GradeSubmissionRequest" } } }
+        },
+        "responses": { "200": { "description": "Submission graded" }, "404": { "description": "Submission not found" } }
+      }
+    },
+    "/enrollments/{id}/certificate/generate": {
+      "post": {
+        "tags": ["certificates"],
+        "summary": "Generate a certificate for enrollment",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "201": { "description": "Certificate generated" }, "400": { "description": "Enrollment not completed" } }
+      }
+    },
+    "/enrollments/{id}/grade": {
+      "get": {
+        "tags": ["enrollments"],
+        "summary": "Get current grade for an enrollment",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": {
+          "200": { "description": "Current grade", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GradeResult" } } } },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Enrollment not found" }
+        }
+      }
+    },
+    "/enrollments/{id}/graduation/eligibility": {
+      "get": {
+        "tags": ["enrollments"],
+        "summary": "Check whether an enrollment is eligible for graduation",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": {
+          "200": { "description": "Graduation eligibility", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GraduationEligibility" } } } },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Enrollment not found" }
+        }
+      }
+    },
+    "/certificates/{id}": {
+      "get": {
+        "tags": ["certificates"],
+        "summary": "Get certificate by ID",
+        "security": [ { "bearerAuth": [] } ],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Certificate details" }, "404": { "description": "Certificate not found" } }
+      }
+    },
+    "/certificates/verify/{code}": {
+      "get": {
+        "tags": ["certificates"],
+        "summary": "Verify certificate by code",
+        "parameters": [ { "name": "code", "in": "path", "required": true, "schema": { "type": "string" } } ],
+        "responses": { "200": { "description": "Certificate verified" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/courses/{courseId}/discussions": {
+      "get": {
+        "tags": ["discussions"],
+        "summary": "List discussions for a course",
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 20 } },
+          { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": { "200": { "description": "List of discussions" } }
+      },
+      "post": {
+        "tags": ["discussions"],
+        "summary": "Create a discussion",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateDiscussionRequest" } } }
+        },
+        "responses": { "201": { "description": "Discussion created" }, "403": { "description": "Not enrolled" } }
+      }
+    },
+    "/discussions/{id}": {
+      "get": {
+        "tags": ["discussions"],
+        "summary": "Get a discussion",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Discussion" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["discussions"],
+        "summary": "Update a discussion",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateDiscussionRequest" } } }
+        },
+        "responses": { "200": { "description": "Discussion updated" }, "403": { "description": "Forbidden" } }
+      },
+      "delete": {
+        "tags": ["discussions"],
+        "summary": "Delete a discussion",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Discussion deleted" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/discussions/{id}/comments": {
+      "get": {
+        "tags": ["comments"],
+        "summary": "List comments for a discussion",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 20 } },
+          { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": { "200": { "description": "List of comments" } }
+      },
+      "post": {
+        "tags": ["comments"],
+        "summary": "Create a comment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateCommentRequest" } } }
+        },
+        "responses": { "201": { "description": "Comment created" }, "400": { "description": "Discussion closed" } }
+      }
+    },
+    "/comments/{id}": {
+      "put": {
+        "tags": ["comments"],
+        "summary": "Update a comment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateCommentRequest" } } }
+        },
+        "responses": { "200": { "description": "Comment updated" }, "403": { "description": "Forbidden" } }
+      },
+      "delete": {
+        "tags": ["comments"],
+        "summary": "Delete a comment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Comment deleted" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/courses/{courseId}/announcements": {
+      "get": {
+        "tags": ["announcements"],
+        "summary": "List announcements for a course",
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 20 } },
+          { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": { "200": { "description": "List of announcements" } }
+      },
+      "post": {
+        "tags": ["announcements"],
+        "summary": "Create an announcement",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateAnnouncementRequest" } } }
+        },
+        "responses": { "201": { "description": "Announcement created" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/announcements/{id}": {
+      "get": {
+        "tags": ["announcements"],
+        "summary": "Get an announcement",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Announcement" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["announcements"],
+        "summary": "Update an announcement",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateAnnouncementRequest" } } }
+        },
+        "responses": { "200": { "description": "Announcement updated" }, "403": { "description": "Forbidden" } }
+      },
+      "delete": {
+        "tags": ["announcements"],
+        "summary": "Delete an announcement",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Announcement deleted" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/me/notifications": {
+      "get": {
+        "tags": ["notifications"],
+        "summary": "List notifications for current user",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 20 } },
+          { "name": "offset", "in": "query", "required": false, "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification list with unread count",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationListResponse" } } }
+          }
+        }
+      }
+    },
+    "/me/notifications/unread-count": {
+      "get": {
+        "tags": ["notifications"],
+        "summary": "Get unread notification count",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Unread count" } }
+      }
+    },
+    "/notifications/{id}/read": {
+      "post": {
+        "tags": ["notifications"],
+        "summary": "Mark a notification as read",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Notification marked as read" } }
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "tags": ["notifications"],
+        "summary": "Mark all notifications as read",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "All notifications marked as read" } }
+      }
+    },
+    "/notifications/{id}": {
+      "delete": {
+        "tags": ["notifications"],
+        "summary": "Delete a notification",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Notification deleted" } }
+      }
+    },
+
+    "/payments/transactions": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Create transaction (purchase course)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["course_id"],
+                "properties": {
+                  "course_id": { "type": "integer", "example": 1 },
+                  "coupon_code": { "type": "string", "example": "SAVE20" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction": { "$ref": "#/components/schemas/Transaction" },
+                        "snap_token": { "type": "string" },
+                        "redirect_url": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Payments"],
+        "summary": "List user transactions",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20, "maximum": 100 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of transactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transactions": { "type": "array", "items": { "$ref": "#/components/schemas/Transaction" } },
+                        "total": { "type": "integer" },
+                        "page": { "type": "integer" },
+                        "limit": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/payments/transactions/{id}": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Get transaction by ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ],
+        "responses": { "200": { "description": "Transaction details", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "$ref": "#/components/schemas/Transaction" } } } } } } }
+      }
+    },
+
+    "/payments/notifications": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Midtrans payment notification webhook",
+        "description": "Webhook endpoint for payment status updates from Midtrans",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MidtransNotification" } } } },
+        "responses": { "200": { "description": "Notification processed", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "type": "object", "properties": { "status": { "type": "string", "example": "success" } } } } } } } } }
+      }
+    },
+
+    "/coupons/validate": {
+      "post": {
+        "tags": ["Coupons"],
+        "summary": "Validate coupon code",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["code","amount"], "properties": { "code": { "type": "string", "example": "SAVE20" }, "amount": { "type": "number", "example": 100000 } } } } } },
+        "responses": { "200": { "description": "Validation result", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "type": "object", "properties": { "valid": { "type": "boolean" }, "discount_amount": { "type": "number" }, "final_amount": { "type": "number" }, "message": { "type": "string" } } } } } } } } }
+      }
+    },
+
+    "/coupons": {
+      "post": {
+        "tags": ["Coupons"],
+        "summary": "Create coupon (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateCouponRequest" } } } },
+        "responses": { "201": { "description": "Coupon created", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "$ref": "#/components/schemas/Coupon" } } } } } } }
+      },
+      "get": {
+        "tags": ["Coupons"],
+        "summary": "List coupons (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [ { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } }, { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20, "maximum": 100 } } ],
+        "responses": { "200": { "description": "List of coupons", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "type": "object", "properties": { "coupons": { "type": "array", "items": { "$ref": "#/components/schemas/Coupon" } }, "total": { "type": "integer" }, "page": { "type": "integer" }, "limit": { "type": "integer" } } } } } } } } }
+      }
+    },
+
+    "/coupons/{id}": {
+      "get": { "tags": ["Coupons"], "summary": "Get coupon by ID (Admin only)", "security": [{ "bearerAuth": [] }], "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ], "responses": { "200": { "description": "Coupon details", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "$ref": "#/components/schemas/Coupon" } } } } } } } },
+      "put": { "tags": ["Coupons"], "summary": "Update coupon (Admin only)", "security": [{ "bearerAuth": [] }], "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateCouponRequest" } } } }, "responses": { "200": { "description": "Coupon updated" } } },
+      "delete": { "tags": ["Coupons"], "summary": "Delete coupon (Admin only)", "security": [{ "bearerAuth": [] }], "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } } ], "responses": { "200": { "description": "Coupon deleted" } } }
+    },
+
+    "/revenue/report": {
+      "get": {
+        "tags": ["Revenue"],
+        "summary": "Get revenue report",
+        "description": "Admin can view all revenue, instructors can only view their own",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "start_date", "in": "query", "schema": { "type": "string", "format": "date", "example": "2024-01-01" } },
+          { "name": "end_date", "in": "query", "schema": { "type": "string", "format": "date", "example": "2024-01-31" } },
+          { "name": "course_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "instructor_id", "in": "query", "schema": { "type": "integer" }, "description": "Admin only parameter" }
+        ],
+        "responses": { "200": { "description": "Revenue report", "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "data": { "$ref": "#/components/schemas/RevenueReport" } } } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Module": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "order": { "type": "integer" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ModuleItem" }
+          }
+        }
+      },
+      "ModuleItem": {
+        "type": "object",
+        "discriminator": { "propertyName": "type" },
+        "properties": {
+          "id": { "type": "integer" },
+          "order_index": { "type": "integer" },
+          "type": { "type": "string", "enum": ["lesson", "quiz"] },
+          "data": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/Lesson" },
+              { "$ref": "#/components/schemas/Quiz" }
+            ]
+          }
+        }
+      },
+      "Lesson": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "module_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "text"] },
+          "content": { "type": "string" },
+          "video_url": { "type": "string" },
+          "file_url": { "type": "string" },
+          "duration": { "type": "integer" },
+          "order": { "type": "integer" }
+        }
+      },
+      "UploadVideoResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "lesson": { "$ref": "#/components/schemas/Lesson" },
+          "video_url": { "type": "string" }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "amount": { "type": "number", "description": "Original price" },
+          "discount_amount": { "type": "number" },
+          "final_amount": { "type": "number" },
+          "coupon_id": { "type": "integer", "nullable": true },
+          "status": { "type": "string", "enum": ["pending", "success", "failed", "expired"] },
+          "payment_method": { "type": "string", "nullable": true },
+          "midtrans_order_id": { "type": "string", "nullable": true },
+          "midtrans_transaction_id": { "type": "string", "nullable": true },
+          "midtrans_snap_token": { "type": "string", "nullable": true },
+          "midtrans_redirect_url": { "type": "string", "nullable": true },
+          "paid_at": { "type": "string", "format": "date-time", "nullable": true },
+          "expires_at": { "type": "string", "format": "date-time", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "GradeResult": {
+        "type": "object",
+        "properties": {
+          "grade": { "type": "number", "format": "float", "description": "Current grade percentage (0-100)" }
+        }
+      },
+      "GradingPolicy": {
+        "type": "object",
+        "required": ["min_quiz_score", "quiz_weight", "assignment_weight"],
+        "properties": {
+          "min_quiz_score": { "type": "integer", "default": 75 },
+          "min_assignment_score": { "type": "integer", "default": 60 },
+          "quiz_weight": { "type": "integer", "description": "Percentage weight of quizzes" },
+          "assignment_weight": { "type": "integer", "description": "Percentage weight of assignments" }
+        }
+      },
+      "GraduationEligibility": {
+        "type": "object",
+        "properties": {
+          "eligible": { "type": "boolean" }
+        }
+      },
+      "Coupon": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "code": { "type": "string" },
+          "discount_type": { "type": "string", "enum": ["percentage", "fixed"] },
+          "discount_value": { "type": "number" },
+          "min_purchase": { "type": "number" },
+          "max_discount": { "type": "number", "nullable": true },
+          "valid_from": { "type": "string", "format": "date-time" },
+          "valid_until": { "type": "string", "format": "date-time" },
+          "usage_limit": { "type": "integer", "nullable": true },
+          "times_used": { "type": "integer" },
+          "active": { "type": "boolean" },
+          "created_by": { "type": "integer", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreateCouponRequest": {
+        "type": "object",
+        "required": ["code", "discount_type", "discount_value", "valid_from", "valid_until"],
+        "properties": {
+          "code": { "type": "string", "minLength": 3, "maxLength": 50 },
+          "discount_type": { "type": "string", "enum": ["percentage", "fixed"] },
+          "discount_value": { "type": "number", "minimum": 0 },
+          "min_purchase": { "type": "number", "minimum": 0, "default": 0 },
+          "max_discount": { "type": "number", "minimum": 0, "nullable": true },
+          "valid_from": { "type": "string", "format": "date-time" },
+          "valid_until": { "type": "string", "format": "date-time" },
+          "usage_limit": { "type": "integer", "minimum": 1, "nullable": true },
+          "active": { "type": "boolean", "default": true }
+        }
+      },
+      "UpdateCouponRequest": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "minLength": 3, "maxLength": 50 },
+          "discount_type": { "type": "string", "enum": ["percentage", "fixed"] },
+          "discount_value": { "type": "number", "minimum": 0 },
+          "min_purchase": { "type": "number", "minimum": 0 },
+          "max_discount": { "type": "number", "minimum": 0, "nullable": true },
+          "valid_from": { "type": "string", "format": "date-time" },
+          "valid_until": { "type": "string", "format": "date-time" },
+          "usage_limit": { "type": "integer", "minimum": 1, "nullable": true },
+          "active": { "type": "boolean" }
+        }
+      },
+      "MidtransNotification": {
+        "type": "object",
+        "properties": {
+          "transaction_time": { "type": "string" },
+          "transaction_status": { "type": "string" },
+          "transaction_id": { "type": "string" },
+          "status_message": { "type": "string" },
+          "status_code": { "type": "string" },
+          "signature_key": { "type": "string" },
+          "settlement_time": { "type": "string", "nullable": true },
+          "payment_type": { "type": "string" },
+          "order_id": { "type": "string" },
+          "merchant_id": { "type": "string", "nullable": true },
+          "gross_amount": { "type": "string" },
+          "fraud_status": { "type": "string", "nullable": true },
+          "currency": { "type": "string", "nullable": true }
+        }
+      },
+      "RevenueReport": {
+        "type": "object",
+        "properties": {
+          "total_revenue": { "type": "number" },
+          "start_date": { "type": "string", "format": "date-time" },
+          "end_date": { "type": "string", "format": "date-time" },
+          "course_id": { "type": "integer", "nullable": true },
+          "instructor_id": { "type": "integer", "nullable": true }
+        }
+      },
+      "CreateModuleRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": { "title": { "type": "string" }, "order": { "type": "integer" } }
+      },
+      "UpdateModuleRequest": {
+        "type": "object",
+        "properties": { "title": { "type": "string" }, "order": { "type": "integer" } }
+      },
+      "CreateLessonRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "type": { "type": "string" },
+          "content": { "type": "string" },
+          "video_url": { "type": "string" },
+          "file_url": { "type": "string" },
+          "duration": { "type": "integer" },
+          "order": { "type": "integer" }
+        }
+      },
+      "UpdateLessonRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "type": { "type": "string" },
+          "content": { "type": "string" },
+          "video_url": { "type": "string" },
+          "file_url": { "type": "string" },
+          "duration": { "type": "integer" },
+          "order": { "type": "integer" }
+        }
+      },
+      "Course": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "type": "string" },
+          "level": { "type": "string" },
+          "language": { "type": "string" },
+          "thumbnail": { "type": "string" },
+          "status": { "type": "string" },
+          "instructor_id": { "type": "integer" },
+          "grading_policy": { "$ref": "#/components/schemas/GradingPolicy" },
+          "modules": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Module" }
+          },
+          "assignments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Assignment" },
+            "maxItems": 2
+          }
+        }
+      },
+      "UpdateCourseRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "type": "string" },
+          "level": { "type": "string" },
+          "language": { "type": "string" },
+          "thumbnail": { "type": "string" },
+          "status": { "type": "string" }
+        }
+      },
+      "Quiz": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "passing_score": { "type": "integer" },
+          "attempt_limit": { "type": "integer" },
+          "time_limit": { "type": "integer" },
+          "randomize": { "type": "boolean" }
+        }
+      },
+      "Question": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "quiz_id": { "type": "integer" },
+          "type": { "type": "string" },
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "points": { "type": "integer" },
+          "order": { "type": "integer" }
+        }
+      },
+      "QuizAttempt": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "quiz_id": { "type": "integer" },
+          "score": { "type": "integer" },
+          "passed": { "type": "boolean" },
+          "started_at": { "type": "string", "format": "date-time" },
+          "submitted_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreateQuizRequest": {
+        "type": "object",
+        "required": ["title", "passing_score"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "passing_score": { "type": "integer" },
+          "attempt_limit": { "type": "integer" },
+          "time_limit": { "type": "integer" },
+          "randomize": { "type": "boolean" },
+          "questions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CreateQuestionRequest" }
+          }
+        }
+      },
+      "UpdateQuizRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "passing_score": { "type": "integer" },
+          "attempt_limit": { "type": "integer" },
+          "time_limit": { "type": "integer" },
+          "randomize": { "type": "boolean" },
+          "questions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CreateQuestionRequest" }
+          }
+        }
+      },
+      "CreateQuestionRequest": {
+        "type": "object",
+        "required": ["type", "question", "answer"],
+        "properties": {
+          "type": { "type": "string" },
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "answer": { "oneOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
+          "points": { "type": "integer" },
+          "order": { "type": "integer" }
+        }
+      },
+      "SubmitQuizAttemptRequest": {
+        "type": "object",
+        "required": ["answers"],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": { "oneOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] }
+          }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string", "enum": ["mid_course", "final"] },
+          "max_score": { "type": "integer" },
+          "deadline": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Submission": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "assignment_id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "content": { "type": "string" },
+          "file_url": { "type": "string" },
+          "score": { "type": "integer" },
+          "feedback": { "type": "string" },
+          "status": { "type": "string" },
+          "submitted_at": { "type": "string", "format": "date-time" },
+          "graded_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "LessonProgressPayload": {
+        "type": "object",
+        "required": ["lesson_id"],
+        "properties": {
+          "lesson_id": { "type": "integer" },
+          "position_seconds": { "type": "integer", "description": "Play position in seconds (for video/text resume)" },
+          "completed": { "type": "boolean" }
+        }
+      },
+      "LessonPreview": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "description": "video | text" },
+          "duration": { "type": "integer" },
+          "order": { "type": "integer" },
+          "is_locked": { "type": "boolean" }
+        }
+      },
+      "ModuleSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "order": { "type": "integer" },
+          "lessons_count": { "type": "integer" },
+          "completed_count": { "type": "integer" },
+          "percent": { "type": "number" },
+          "next_lesson": { "$ref": "#/components/schemas/LessonPreview" },
+          "is_locked": { "type": "boolean" }
+        }
+      },
+      "CourseOverview": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "modules": { "type": "array", "items": { "$ref": "#/components/schemas/ModuleSummary" } },
+          "assignments": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "title": { "type": "string" }, "unlock_after_module_id": { "type": "integer" }, "is_locked": { "type": "boolean" } } } },
+          "quizzes": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "title": { "type": "string" }, "unlock_after_module_id": { "type": "integer" }, "is_locked": { "type": "boolean" } } } },
+          "assignments_count": { "type": "integer" },
+          "quizzes_count": { "type": "integer" },
+          "progress": { "type": "object", "properties": { "percent": { "type": "number" }, "completed_lessons": { "type": "integer" }, "total_lessons": { "type": "integer" } } },
+          "next_lesson_id": { "type": "integer" }
+        }
+      },
+      "QuizQuestion": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "type": { "type": "string" },
+          "question": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "correct_answer": { "oneOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
+          "explanation": { "type": "string" },
+          "points": { "type": "integer" }
+        }
+      },
+      "QuizDetail": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "passing_score": { "type": "integer" },
+          "questions": { "type": "array", "items": { "$ref": "#/components/schemas/QuizQuestion" } }
+        }
+      },
+      
+      "CreateAssignmentRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "max_score": { "type": "integer" },
+          "deadline": { "type": "string", "format": "date-time" }
+        }
+      },
+      "UpdateAssignmentRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "max_score": { "type": "integer" },
+          "deadline": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SubmitAssignmentRequest": {
+        "type": "object",
+        "properties": {
+          "content": { "type": "string" },
+          "file_url": { "type": "string" }
+        }
+      },
+      "GradeSubmissionRequest": {
+        "type": "object",
+        "required": ["score"],
+        "properties": {
+          "score": { "type": "integer" },
+          "feedback": { "type": "string" }
+        }
+      },
+      "Certificate": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "certificate_url": { "type": "string" },
+          "verification_code": { "type": "string" },
+          "issued_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreateDiscussionRequest": {
+        "type": "object",
+        "required": ["title", "content"],
+        "properties": {
+          "title": { "type": "string" },
+          "content": { "type": "string" }
+        }
+      },
+      "UpdateDiscussionRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "pinned": { "type": "boolean" },
+          "closed": { "type": "boolean" }
+        }
+      },
+      "CreateCommentRequest": {
+        "type": "object",
+        "required": ["content"],
+        "properties": { "content": { "type": "string" } }
+      },
+      "UpdateCommentRequest": {
+        "type": "object",
+        "required": ["content"],
+        "properties": { "content": { "type": "string" } }
+      },
+      "CreateAnnouncementRequest": {
+        "type": "object",
+        "required": ["title", "content"],
+        "properties": { "title": { "type": "string" }, "content": { "type": "string" } }
+      },
+      "UpdateAnnouncementRequest": {
+        "type": "object",
+        "properties": { "title": { "type": "string" }, "content": { "type": "string" } }
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "integer" },
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "message": { "type": "string" },
+          "resource_type": { "type": "string" },
+          "resource_id": { "type": "integer" },
+          "read": { "type": "boolean" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "NotificationListResponse": {
+        "type": "object",
+        "properties": {
+          "notifications": { "type": "array", "items": { "$ref": "#/components/schemas/Notification" } },
+          "unread_count": { "type": "integer" }
+        }
+      }
+    }
+  }
+}
