@@ -12,26 +12,14 @@ Use this prompt to create new or update existing GitHub Actions workflows. Follo
 
 ## Task
 
-`${input:action:Enter 'create' or 'update'}` workflow for: `${input:purpose:Describe the workflow purpose (e.g., 'run tests on PR', 'deploy to staging')}`
+`${input:action:Enter 'create' or 'update'}` workflow for: `${input:purpose:Describe workflow purpose (e.g., 'run tests on PR')}`
 
-1. **Gather Requirements**:
-   - Trigger events (push, PR, schedule, workflow_dispatch)
-   - Required secrets and permissions
-   - Target branches and environments
+1. Gather requirements: triggers, secrets, permissions, branches
+2. Review `.github/workflows/` for existing patterns
+3. Apply security best practices from [github-actions.instructions.md](../instructions/github-actions.instructions.md)
+4. Create/update workflow at `.github/workflows/{name}.yml`
 
-2. **Review Existing Patterns**:
-   - Check `.github/workflows/` for established conventions
-   - Reference `copilot-instructions.md` for project commands
-
-3. **Apply Security Best Practices**:
-   - Minimal `permissions` block
-   - SHA-pinned action versions
-   - No hardcoded secrets
-   - Explicit environment declarations
-
-4. **Create/Update Workflow**:
-   - Write to `.github/workflows/{name}.yml`
-   - Validate YAML syntax
+Agent handles workflow structure and security validation.
 
 ## Expected Output
 

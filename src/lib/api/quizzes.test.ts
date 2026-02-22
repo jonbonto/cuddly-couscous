@@ -101,4 +101,29 @@ describe('quizzesApi', () => {
       },
     })
   })
+
+  it('should create, update, and delete a quiz', async () => {
+    const createPayload = { title: 'New Quiz', passing_score: 70, time_limit: 10, questions: [] }
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: { id: 'q-new', ...createPayload } })
+
+    const created = await quizzesApi.create('course-1', 'module-1', createPayload)
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      'post',
+      '/courses/course-1/modules/module-1/quizzes',
+      createPayload
+    )
+    expect(created.id).toBe('q-new')
+
+    const updatePayload = { title: 'Updated Quiz' }
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: { id: 'q-new', ...updatePayload } })
+
+    const updated = await quizzesApi.update('q-new', updatePayload)
+    expect(mockedApiRequest).toHaveBeenCalledWith('put', '/quizzes/q-new', updatePayload)
+    expect(updated.title).toBe('Updated Quiz')
+
+    mockedApiRequest.mockResolvedValueOnce({ success: true, message: 'deleted' })
+    const del = await quizzesApi.delete('q-new')
+    expect(mockedApiRequest).toHaveBeenCalledWith('delete', '/quizzes/q-new')
+    expect(del.success).toBe(true)
+  })
 })

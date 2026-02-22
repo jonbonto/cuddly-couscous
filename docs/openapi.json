@@ -531,7 +531,19 @@
         "tags": ["lessons"],
         "summary": "List lessons in a module",
         "parameters": [ { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "integer" } } ],
-        "responses": { "200": { "description": "List of lessons" } }
+        "responses": {
+          "200": {
+            "description": "List of lessons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/LessonPreview" }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
         "tags": ["lessons"],
@@ -539,7 +551,23 @@
         "security": [ { "bearerAuth": [] } ],
         "parameters": [ { "name": "moduleId", "in": "path", "required": true, "schema": { "type": "integer" } } ],
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateLessonRequest" } } } },
-        "responses": { "201": { "description": "Lesson created" }, "404": { "description": "Module not found" } }
+        "responses": {
+          "201": {
+            "description": "Lesson created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": { "$ref": "#/components/schemas/Lesson" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Module not found" }
+        }
       }
     },
     "/lessons/{id}/progress": {

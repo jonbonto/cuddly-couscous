@@ -1,8 +1,8 @@
-# Flight School - Copilot Instructions
+# Sinau 2.0 - Copilot Instructions
 
 ## Architecture Overview
 
-Next.js 14 App Router application with Primer React UI. All API calls to GitHub and AI providers happen server-side in `/api` routes to protect credentials.
+Next.js 14 App Router application with Shadcn React UI. All API calls to GitHub and AI providers happen server-side in `/api` routes to protect credentials.
 
 **Data Flow**: Dashboard → `/api/profile` (Octokit direct) → `/api/focus` (Copilot SDK creative generation) → UI
 
@@ -111,6 +111,27 @@ Use `generateCaptions()` in `src/lib/copilot/captions.ts` for video-caption gene
 | `src/lib/expertise/` | GitHub data → skill level analysis |
 | `src/components/*/` | Each component in own folder |
 | `src/app/api/*/route.ts` | Server-side API endpoints |
+
+## Design & Theming (Dark mode requirement)
+
+All UI must support dark mode by default. Copilot and contributors should follow these rules when adding or modifying UI components:
+
+- Use semantic tokens and shadcn UI primitives where possible (do not hard-code colors).
+- Prefer Tailwind `dark:` variants for visual adjustments (e.g. `bg-white dark:bg-slate-800`).
+- Ensure form controls, selects, inputs, and cards include `dark:` styles or rely on component primitives that do.
+- Maintain accessible contrast in both themes (WCAG AA minimum for text and interactive elements).
+- Add automated checks where feasible:
+  - Unit tests: render important components with `className="dark"` or theme provider and include a snapshot/assertion for dark mode.
+  - Playwright E2E: add an assertion with `page.emulateMedia({ colorScheme: 'dark' })` for critical flows.
+
+Example (Tailwind + dark):
+
+```tsx
+<label className="block text-sm text-slate-700 dark:text-slate-200">Module</label>
+<select className="w-full rounded-md border px-3 py-2 text-sm bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white">...</select>
+```
+
+When reviewing PRs, Copilot should flag any new UI that omits dark-mode styling and suggest applying semantic tokens or `dark:` variants.
 
 ## Testing
 

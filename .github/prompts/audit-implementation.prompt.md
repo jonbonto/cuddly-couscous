@@ -1,6 +1,6 @@
 ---
 description: Audit codebase against specification and plan (VERIFY implementation)
-agent: Manager - Audit
+agent: Manager - Implementation Audit
 argument-hint: Spec or plan path (e.g., docs/specs/SPEC-001-feature.md)
 ---
 
@@ -13,30 +13,22 @@ Use this prompt to verify that the codebase correctly implements a specification
 ## Task
 
 Audit implementation for: `${input:specOrPlanPath:Enter spec or plan path (e.g., docs/specs/SPEC-001-feature.md)}`
+**Depth**: `${input:verificationDepth:Verification depth - 'quick', 'standard' (default), or 'comprehensive'}`
 
-1. **Load Documents**: Read both the spec and corresponding plan
-2. **Establish Criteria**: Extract acceptance criteria from spec, verification commands from plan
-3. **Code Inspection**: Review affected files listed in plan against implementation requirements
-4. **Acceptance Verification**: Check each acceptance criterion is satisfied
-5. **Specialist Consultation**: Invoke relevant specialists for deep verification:
-   - **Specialist - Test**: Verify test coverage matches requirements
-   - **Specialist - Code Quality**: Check for code smells introduced
-   - **Specialist - Code Documentation**: Verify TSDoc completeness
-6. **Gap Analysis**: Document any gaps between spec/plan and implementation
-7. **Create Audit Report**: Write findings to plan's audit section or new audit document
+Agent verifies acceptance criteria, plan steps, and runs verification commands. Specialist depth varies by mode:
+- **quick**: Criteria and commands only, no specialists
+- **standard**: Above + Test and Code Quality specialists
+- **comprehensive**: Above + all relevant specialists (Docs, Accessibility, Performance)
 
-## Verification Checklist
-
-- [ ] All acceptance criteria from spec are met
-- [ ] All implementation steps from plan are complete
-- [ ] Verification commands pass
-- [ ] No regressions introduced
-- [ ] Code quality standards maintained
-- [ ] Documentation updated as needed
+Findings written to plan's Audit Section with PASS/FAIL/PARTIAL verdict.
 
 ## Expected Output
 
-- Audit findings documented in plan or separate audit report
-- Clear PASS/FAIL status for each acceptance criterion
-- Gap analysis with recommendations for any deficiencies
-- Verification command results
+| Section | Content |
+|---------|---------|
+| **Verdict** | PASS / PARTIAL / FAIL |
+| **Acceptance Rate** | {N}% ({passed}/{total} criteria) |
+| **Step Completion** | {N}% ({complete}/{total} steps) |
+| **Gaps** | Critical/Major/Minor issues with recommendations |
+
+Complete Audit Section appended to plan document.

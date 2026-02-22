@@ -41,7 +41,7 @@ export function CourseCard({ course }: CourseCardProps) {
               {formatCurrency(course.price, course.currency)}
             </span>
           ) : (
-            <span className="font-semibold text-green-600">Free</span>
+            <span className="font-semibold text-green-600 dark:text-green-300">Free</span>
           )}
         </div>
 

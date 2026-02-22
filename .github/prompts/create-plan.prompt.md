@@ -16,27 +16,14 @@ Create an actionable implementation plan from an approved specification. **SPEC 
 
 ## Task
 
-Consume spec handoff and produce executable plan:
+Consume spec handoff and produce executable implementation plan:
 
-### 1. Specification Intake
-- Parse goals, acceptance criteria, handoff section
-- Extract affected domains, file lists, specialist recommendations
-- Trust spec's analysis—don't re-research
+1. **Specification Intake**: Parse goals, acceptance criteria, handoff section (trust spec's analysis)
+2. **Plan Development**: Numbered steps with file refs, verification commands, story links (S1, S2), complexity estimates
+3. **Specialist Consultation**: Only invoke specialists in spec's "Affected Domains" (max 3 iterations each)
+4. **Handoff Preparation**: Complete Resumption Section, document rollback strategy
 
-### 2. Plan Development
-- Create numbered steps (1.1, 1.2, 2.1, etc.) with file references
-- Include verification command for every step
-- Link steps to spec stories (S1, S2, etc.)
-- Estimate complexity (S/M/L) per step
-
-### 3. Specialist Consultation
-- Only invoke specialists in spec's "Affected Domains" checklist
-- Address blockers (max 3 iterations per specialist)
-- Incorporate guidance into step notes
-
-### 4. Handoff Preparation
-- Complete Resumption Section for `/implement-plan`
-- Document rollback strategy per phase
+Agent handles step sequencing and specialist orchestration per [manager-agents.instructions.md](../instructions/manager-agents.instructions.md).
 
 ## Expected Output
 

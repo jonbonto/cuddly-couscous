@@ -16,27 +16,14 @@ Discover requirements through Jobs-to-be-Done methodology and create a formal sp
 
 ## Task
 
-Conduct discovery and produce specification:
+Conduct discovery using Jobs-to-be-Done methodology and produce specification:
 
-### 1. Discovery (JTBD Interview)
-- Explore the real need behind the request
-- Identify trigger, push/pull forces, anxieties
-- Understand success criteria from user perspective
+1. **Discovery (JTBD)**: Explore real need, trigger, forces, anxieties, success criteria
+2. **Requirements Analysis**: Review code, existing patterns, affected files
+3. **Specification**: User stories with MoSCoW priorities, testable acceptance criteria, Won't Have scope
+4. **Specialist Review**: Invoke relevant specialists per discovery (max 3 iterations each)
 
-### 2. Requirements Analysis
-- Review related code and existing patterns
-- Identify affected files and domains
-- Research relevant best practices
-
-### 3. Specification
-- Define user stories with MoSCoW priorities
-- Write testable acceptance criteria
-- Explicitly scope what's NOT included (Won't Have)
-
-### 4. Specialist Review
-- Invoke relevant specialists (Test, E2E, Accessibility, etc.)
-- Address blockers (max 3 iterations per specialist)
-- Incorporate recommendations into handoff section
+Agent handles detailed JTBD interview and specialist orchestration per [manager-agents.instructions.md](../instructions/manager-agents.instructions.md).
 
 ## Expected Output
 

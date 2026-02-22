@@ -11,56 +11,14 @@ Comprehensive technical debt analysis using automated tools to identify unused c
 
 ## Task
 
-Run all tech debt detection tools and provide actionable prioritization:
+Run tech debt detection and provide prioritized action plan:
 
-### 1. Run Automated Tools
+1. Execute `npm run debt:check` (runs knip, ts-prune, depcheck, madge)
+2. Analyze results: filter false positives, identify critical issues
+3. Prioritize findings: P0 (blocks build) > P1 (>200 LOC or >1MB) > P2 (minor cleanup)
+4. Create action plan with impact/effort estimates
 
-```bash
-npm run debt:check
-```
-
-This executes:
-- **knip**: Unused files, exports, dependencies, types
-- **ts-prune**: Unused TypeScript exports
-- **depcheck**: Unused npm dependencies
-- **madge**: Circular dependencies
-
-### 2. Analyze Results
-
-For each tool's output:
-
-**Unused Code (knip, ts-prune)**:
-- Filter test utilities, mock data, build configs (false positives)
-- Identify truly unused code vs intentionally exported APIs
-- Flag large files (>200 LOC) as higher priority
-
-**Unused Dependencies (depcheck)**:
-- Ignore dev-only deps that may not be detected (e.g., eslint configs)
-- Check if deps are used in build scripts or config files
-- Flag deps >1MB or with security vulnerabilities
-
-**Circular Dependencies (madge)**:
-- Map circular chains (A → B → C → A)
-- Identify the "weakest link" to break (least coupled)
-- Suggest refactor pattern: extract interface, dependency injection, or event-based
-
-### 3. Prioritize
-
-| Priority | Criteria | Action |
-|----------|----------|--------|
-| **P0** | Circular deps causing build issues | Fix immediately |
-| **P1** | Unused files >200 LOC, unused deps >1MB | Remove in next sprint |
-| **P2** | Unused exports, small unused files | Cleanup when touching nearby code |
-| **P3** | Intentionally public APIs, test utilities | Document or add `@public` tag |
-
-### 4. Create Action Plan
-
-For each P0/P1 item:
-1. **Item**: {file or dependency}
-2. **Category**: {unused-file | unused-export | unused-dep | circular}
-3. **Impact**: {size, build time, security risk}
-4. **Effort**: {trivial | small | medium | large}
-5. **Action**: {delete | refactor | extract | document}
+See [copilot-instructions.md](../copilot-instructions.md#tech-debt-tools) for tool details.
 
 ## Expected Output
 

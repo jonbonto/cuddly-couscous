@@ -87,12 +87,12 @@ export default function CertificatePage() {
       <Card>
         <CardContent className="space-y-4 p-6">
           <h1 className="text-2xl font-bold">Course certificate</h1>
-          {errorMessage ? <p className="text-sm text-red-600">{errorMessage}</p> : null}
+          {errorMessage ? <p className="text-sm text-red-600 dark:text-red-400">{errorMessage}</p> : null}
 
           <p className="text-sm text-muted-foreground">
             Progress: {overview?.progress.progress_percentage ?? 0}%
           </p>
-          <p className={isEligible ? 'text-green-600' : 'text-amber-600'}>
+          <p className={isEligible ? 'text-green-600 dark:text-green-300' : 'text-amber-600 dark:text-amber-400'}>
             {isEligible
               ? 'You are eligible to generate your certificate.'
               : 'Complete all required lessons and quizzes to unlock certificate.'}

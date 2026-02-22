@@ -16,33 +16,15 @@ Implement a plan document step-by-step with atomic state updates. Tracks progres
 
 ## Task
 
-Implement plan with checkpointed progress:
+Implement plan with atomic state updates for resumability:
 
-### 1. State Recovery
-- Parse Resumption Section for current state
-- Skip completed steps, start from "Next Action"
-- Verify any existing blockers are still relevant
+1. **State Recovery**: Parse Resumption Section, skip completed steps
+2. **Step Execution**: Update Resumption before/after each step, use file manifest, run verification
+3. **Self-Fix**: Max 2 attempts before escalating to specialists
+4. **Phase Validation**: Run `npm run validate:iteration` after each phase
+5. **Completion**: Final audit against spec, update status to COMPLETE
 
-### 2. Step Execution (per step)
-- **CHECKPOINT**: Update Resumption Section before starting
-- Implement the step using file manifest (F1, F2, etc.)
-- Run verification command from plan
-- Self-fix (max 2 attempts) before escalating to specialists
-- **CHECKPOINT**: Update Resumption Section after completing
-
-### 3. Phase Validation
-- Run `npm run validate:iteration` after each phase
-- Do NOT proceed if validation fails
-- Escalate with full context if blocked after specialist help
-
-### 4. Completion
-- Final audit against spec acceptance criteria
-- Update Resumption Section to COMPLETE status
-- Document any deviations with justification
-
-## On Interruption
-
-Plan document contains full state—resume from exact failure point with `/implement-plan`.
+On interruption, resume from exact failure point using `/implement-plan`.
 
 ## Expected Output
 

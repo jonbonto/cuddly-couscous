@@ -106,7 +106,7 @@ export default function QuizPage() {
             <p className="text-muted-foreground">
               {result.correct_answers} of {result.total_questions} answers are correct.
             </p>
-            <p className={result.passed ? 'text-green-600' : 'text-amber-600'}>
+            <p className={result.passed ? 'text-green-600 dark:text-green-300' : 'text-amber-600 dark:text-amber-400'}>
               {result.passed ? 'Passed 🎉' : 'Not passed yet'}
             </p>
 

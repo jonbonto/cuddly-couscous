@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { CourseManagePanels } from '@/components/instructor/CourseManagePanels'
 
 const courseSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
@@ -30,8 +31,12 @@ export default function EditCoursePage() {
   const params = useParams()
   const router = useRouter()
   const [course, setCourse] = useState<Course | null>(null)
+  const [overviewModules, setOverviewModules] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isCreatingModule, setIsCreatingModule] = useState(false)
+  const [newModuleTitle, setNewModuleTitle] = useState('')
+  const [newModuleOrder, setNewModuleOrder] = useState<number | undefined>(undefined)
   const [error, setError] = useState('')
 
   const {
@@ -45,7 +50,8 @@ export default function EditCoursePage() {
 
   useEffect(() => {
     if (params.id) {
-      loadCourse(params.id as string)
+      void loadCourse(params.id as string)
+      void loadOverviewModules(params.id as string)
     }
   }, [params.id])
 
@@ -68,6 +74,16 @@ export default function EditCoursePage() {
       setError('Failed to load course')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadOverviewModules = async (courseId: string) => {
+    try {
+      const overview = await (await import('@/lib/api/learn')).learnApi.getCourseOverview(courseId)
+      setOverviewModules(overview.modules ?? [])
+    } catch (err) {
+      // non-blocking
+      console.warn('Failed to load overview modules', err)
     }
   }
 
@@ -146,7 +162,7 @@ export default function EditCoursePage() {
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {error && (
-              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              <div className="rounded-md bg-destructive/10 dark:bg-destructive/20 p-3 text-sm text-destructive dark:text-destructive-foreground">
                 {error}
               </div>
             )}
@@ -236,6 +252,33 @@ export default function EditCoursePage() {
           </form>
         </CardContent>
       </Card>
+
+      <CourseManagePanels
+        course={course}
+        overviewModules={overviewModules}
+        isCreatingModule={isCreatingModule}
+        newModuleTitle={newModuleTitle}
+        newModuleOrder={newModuleOrder}
+        onChangeNewModuleTitle={(v) => setNewModuleTitle(v)}
+        onChangeNewModuleOrder={(v) => setNewModuleOrder(v)}
+        onStartCreateModule={() => setIsCreatingModule(true)}
+        onCancelCreateModule={() => { setIsCreatingModule(false); setNewModuleTitle(''); setNewModuleOrder(undefined) }}
+        onAddModule={async () => {
+          if (!course) return
+          setIsCreatingModule(true)
+          try {
+            const { modulesApi } = await import('@/lib/api/modules')
+            await modulesApi.create(course.id, { title: newModuleTitle, order: newModuleOrder })
+            setNewModuleTitle('')
+            setNewModuleOrder(undefined)
+            await loadOverviewModules(course.id)
+          } catch (err) {
+            console.error('Failed to create module', err)
+          } finally {
+            setIsCreatingModule(false)
+          }
+        }}
+      />
     </div>
   )
 }

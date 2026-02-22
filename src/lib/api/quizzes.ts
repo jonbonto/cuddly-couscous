@@ -48,4 +48,25 @@ export const quizzesApi = {
     )
     return response.data!
   },
+
+  /** Create a new quiz under a module */
+  create: async (courseId: string, moduleId: string, payload: any): Promise<any> => {
+    const response = await apiRequest<any>(
+      'post',
+      `/courses/${courseId}/modules/${moduleId}/quizzes`,
+      payload
+    )
+    return response.data!
+  },
+
+  /** Update an existing quiz */
+  update: async (quizId: string, payload: any): Promise<any> => {
+    const response = await apiRequest<any>('put', `/quizzes/${quizId}`, payload)
+    return response.data!
+  },
+
+  /** Delete a quiz */
+  delete: async (quizId: string) => {
+    return apiRequest('delete', `/quizzes/${quizId}`)
+  },
 }

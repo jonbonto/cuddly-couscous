@@ -138,7 +138,7 @@ export default function CourseDetailPage() {
                       {course.price && course.price > 0 ? (
                         formatCurrency(course.price, course.currency)
                       ) : (
-                        <span className="text-green-600">Free</span>
+                        <span className="text-green-600 dark:text-green-300">Free</span>
                       )}
                     </div>
                   </div>

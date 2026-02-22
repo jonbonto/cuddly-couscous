@@ -17,4 +17,16 @@ describe('LessonForm', () => {
 
     expect(html).toContain('Sync target: ±100ms from spoken audio')
   })
+
+  it('renders lesson details editing fields', () => {
+    const html = renderToStaticMarkup(<LessonForm lessonId="lesson-3" lessonTitle="Lesson 3" />)
+
+    expect(html).toContain('Lesson details')
+    expect(html).toContain('Type')
+    expect(html).toContain('Content')
+    expect(html).toContain('Video URL')
+    expect(html).toContain('File URL')
+    expect(html).toContain('Duration')
+    expect(html).toContain('Save lesson')
+  })
 })

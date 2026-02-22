@@ -240,6 +240,8 @@ export interface QuizQuestionDetail {
   points: number
   order: number
   options?: QuestionOption[]
+  /** Optional expected/accepted answer for short_answer questions (UI-only, sent as `answer` in payload) */
+  expected_answer?: string
 }
 
 export interface Question {

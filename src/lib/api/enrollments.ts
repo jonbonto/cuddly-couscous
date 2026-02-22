@@ -13,20 +13,24 @@ export const enrollmentsApi = {
     if (!options?.includeCourse) return response
 
     // best-effort: fetch course details for enrollments missing `course`
-    const { data = [] } = response
+    const paginated = response.data ?? { data: [] }
+    const enrollments = paginated.data ?? []
+
     const enriched = await Promise.all(
-      data.map(async (enr) => {
+      enrollments.map(async (enr) => {
         if (enr.course) return enr
         try {
-            const course = await coursesApi.getById(String(enr.course_id))
-            return { ...enr, course }
-          } catch (err) {
-            // If course fetch fails, return original enrollment unchanged
-            return enr
-          }
+          const course = await coursesApi.getById(String(enr.course_id))
+          return { ...enr, course }
+        } catch (err) {
+          // If course fetch fails, return original enrollment unchanged
+          return enr
+        }
       })
     )
-    return { ...response, data: enriched }
+
+    return { ...response, data: { ...paginated, data: enriched } }
+
   },
 
   /**

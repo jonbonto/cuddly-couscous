@@ -4,6 +4,10 @@ import React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { apiRequest } from '@/lib/api-client'
+import { learnApi } from '@/lib/api/learn'
 
 type CaptionStatus = 'pending' | 'ready' | 'failed'
 
@@ -34,6 +38,18 @@ export function LessonForm({ lessonId, lessonTitle }: LessonFormProps) {
   const [isUploading, setIsUploading] = useState(false)
   const previousStatus = useRef<CaptionStatus | null>(null)
 
+  // Lesson editable fields
+  const [lessonLoaded, setLessonLoaded] = useState(false)
+  const [title, setTitle] = useState<string>(lessonTitle ?? '')
+  const [type, setType] = useState<'video' | 'text' | 'file' | 'external_link'>('text')
+  const [content, setContent] = useState<string>('')
+  const [videoUrl, setVideoUrl] = useState<string>('')
+  const [fileUrl, setFileUrl] = useState<string>('')
+  const [duration, setDuration] = useState<number | undefined>(undefined)
+  const [order, setOrder] = useState<number | undefined>(undefined)
+  const [isSavingLesson, setIsSavingLesson] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
   useEffect(() => {
     let mounted = true
 
@@ -56,19 +72,46 @@ export function LessonForm({ lessonId, lessonTitle }: LessonFormProps) {
       }
     }
 
-    void fetchStatus()
+    // void fetchStatus()
 
-    const poll = setInterval(() => {
-      if (captionStatus?.status === 'pending' || captionStatus === null) {
-        void fetchStatus()
-      }
-    }, POLLING_INTERVAL_MS)
+    // const poll = setInterval(() => {
+    //   if (captionStatus?.status === 'pending' || captionStatus === null) {
+    //     void fetchStatus()
+    //   }
+    // }, POLLING_INTERVAL_MS)
 
     return () => {
       mounted = false
-      clearInterval(poll)
+      // clearInterval(poll)
     }
   }, [lessonId, captionStatus])
+
+  // Load lesson details to populate editable fields
+  useEffect(() => {
+    let mounted = true
+    const load = async () => {
+      try {
+        const l = await learnApi.getLesson(lessonId)
+        if (!mounted) return
+        setTitle(l.title ?? '')
+        setType((l.type as any) ?? 'text')
+        setContent(l.content ?? '')
+        setVideoUrl(l.video_url ?? '')
+        setFileUrl(l.file_url ?? '')
+        setDuration(typeof l.duration === 'number' ? l.duration : undefined)
+        setOrder(typeof l.order === 'number' ? l.order : undefined)
+      } catch (err) {
+        console.warn('Failed to load lesson', err)
+      } finally {
+        if (mounted) setLessonLoaded(true)
+      }
+    }
+
+    void load()
+    return () => {
+      mounted = false
+    }
+  }, [lessonId])
 
   const liveAnnouncement = useMemo(() => {
     if (!captionStatus) {
@@ -105,6 +148,28 @@ export function LessonForm({ lessonId, lessonTitle }: LessonFormProps) {
       }
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const saveLesson = async () => {
+    setIsSavingLesson(true)
+    setSaveError(null)
+    try {
+      const payload = {
+        title,
+        type,
+        content,
+        video_url: videoUrl || undefined,
+        file_url: fileUrl || undefined,
+        duration: duration ?? undefined,
+        order: order ?? undefined,
+      }
+      await apiRequest('put', `/lessons/${lessonId}`, payload)
+    } catch (err) {
+      console.error('Failed to save lesson', err)
+      setSaveError('Failed to save lesson')
+    } finally {
+      setIsSavingLesson(false)
     }
   }
 
@@ -161,6 +226,53 @@ export function LessonForm({ lessonId, lessonTitle }: LessonFormProps) {
         <CardTitle>{lessonTitle}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Lesson details editor */}
+        <div className="space-y-4 border-b pb-4">
+          <div className="font-medium">Lesson details</div>
+          <div className="space-y-2">
+            <Label>Title</Label>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} className="bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+
+            <Label>Type</Label>
+            <select value={type} onChange={(e) => setType(e.target.value as any)} className="w-full rounded-md border px-3 py-2 text-sm bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white">
+              <option value="text">Text</option>
+              <option value="video">Video</option>
+              <option value="file">File</option>
+              <option value="external_link">External link</option>
+            </select>
+
+            <Label>Content</Label>
+            <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={6} className="w-full rounded-md border px-3 py-2 text-sm bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>Video URL</Label>
+                <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} className="bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+              </div>
+              <div>
+                <Label>File URL</Label>
+                <Input value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} className="bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>Duration (sec)</Label>
+                <Input type="number" value={duration ?? ''} onChange={(e) => setDuration(e.target.value ? Number(e.target.value) : undefined)} className="bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+              </div>
+              <div>
+                <Label>Order</Label>
+                <Input type="number" value={order ?? ''} onChange={(e) => setOrder(e.target.value ? Number(e.target.value) : undefined)} className="bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={saveLesson} disabled={isSavingLesson}>{isSavingLesson ? 'Saving...' : 'Save lesson'}</Button>
+            </div>
+            {saveError ? <p className="text-xs text-destructive">{saveError}</p> : null}
+          </div>
+        </div>
+
         <div aria-live="polite" aria-atomic="true" role="status" className="text-sm text-muted-foreground">
           {liveAnnouncement}
         </div>

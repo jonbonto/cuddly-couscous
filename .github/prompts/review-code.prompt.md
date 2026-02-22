@@ -15,41 +15,15 @@ Code quality review from quick PR checks to deep refactoring audits with automat
 
 ## Task
 
-### Mode: quick (default)
-Fast review: patterns, DRY, type safety, error handling, naming.
+Review modes apply patterns from [typescript.instructions.md](../instructions/typescript.instructions.md):
 
-### Mode: deep
-Iterative audit (max 3 iterations per subfolder). Runs both structure and smells, flags doc/test gaps.
+- **quick** (default): Fast review of patterns, DRY, type safety, error handling, naming
+- **deep**: Iterative audit with structure + smells, flags doc/test gaps
+- **structure**: File size (>350 lines), function length (>40 lines), nesting depth
+- **smells**: Duplicated code, magic numbers, cryptic names, dead code
+- **debt**: Run `npm run debt:check` for automated analysis (knip, ts-prune, depcheck, madge)
 
-### Mode: structure
-File size (>350 lines), function length (>40 lines), nesting depth (>3 levels), architecture violations.
-
-### Mode: smells
-Duplicated code, magic numbers, cryptic names, dead code.
-
-### Mode: debt
-Full tech debt analysis using automated tools:
-1. **Unused code**: `npm run debt:unused` (knip)
-2. **Unused exports**: `npm run debt:exports` (ts-prune)
-3. **Unused deps**: `npm run debt:deps` (depcheck)
-4. **Circular deps**: `npm run debt:circular` (madge)
-
-**Analysis order**:
-1. Run all debt checks
-2. Filter false positives (test mocks, build configs)
-3. Prioritize findings: P0 (breaks build) > P1 (dead code) > P2 (tech debt)
-4. For circular deps: identify breaking point, suggest refactor pattern
-
-## Tech Debt Tools
-
-| Tool | Command | Checks | When to Run |
-|------|---------|--------|-------------|
-| **knip** | `npm run debt:unused` | Unused files, exports, deps, types | Before major refactor |
-| **ts-prune** | `npm run debt:exports` | Unused TypeScript exports | PR review |
-| **depcheck** | `npm run debt:deps` | Unused dependencies | Monthly |
-| **madge** | `npm run debt:circular` | Circular dependencies | Architecture changes |
-
-**Running all checks**: `npm run debt:check`
+For debt mode, see [copilot-instructions.md](../copilot-instructions.md#tech-debt-tools) for tool details.
 
 ## Expected Output
 
