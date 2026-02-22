@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Textarea } from '@/components/ui/textarea'
 import type { QuizAnswerSubmission } from '@/lib/api/quizzes'
-import type { QuizDetail } from '@/types/api'
+import type { QuizDetail, Question } from '@/types/api'
 
 export interface QuizFormSubmitPayload {
   answers: QuizAnswerSubmission[]
@@ -18,11 +20,27 @@ export interface QuizFormProps {
   isSubmitting?: boolean
 }
 
+/**
+ * Parses JSON-encoded options string and returns an array of option texts.
+ * Handles both raw strings and JSON-encoded arrays.
+ */
+function parseOptions(optionsStr: string): string[] {
+  if (!optionsStr) return []
+  try {
+    const parsed = JSON.parse(optionsStr)
+    return Array.isArray(parsed) ? parsed.filter((o) => o !== '') : []
+  } catch {
+    return [optionsStr]
+  }
+}
+
+
 /** Renders quiz questions with countdown timer and accommodation pause support. */
 export function QuizForm({ quiz, accommodationMode = false, onSubmit, isSubmitting }: QuizFormProps) {
   const [remainingSeconds, setRemainingSeconds] = useState((quiz.time_limit ?? 0) * 60)
   const [isPaused, setIsPaused] = useState(false)
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string | string[]>>({})
+  const [shortAnswers, setShortAnswers] = useState<Record<string, string>>({})
 
   const totalSeconds = useMemo(() => (quiz.time_limit ?? 0) * 60, [quiz.time_limit])
   const timeSpentSeconds = useMemo(
@@ -30,19 +48,50 @@ export function QuizForm({ quiz, accommodationMode = false, onSubmit, isSubmitti
     [remainingSeconds, totalSeconds]
   )
 
-  const handleOptionChange = (questionId: string, optionId: string) => {
-    setSelectedOptions((current) => ({
+  const handleOptionChange = (questionId: string, optionValue: string, isMultiSelect: boolean) => {
+    setSelectedOptions((current) => {
+      if (isMultiSelect) {
+        const selected = Array.isArray(current[questionId]) ? (current[questionId] as string[]) : []
+        const updated = selected.includes(optionValue)
+          ? selected.filter((o) => o !== optionValue)
+          : [...selected, optionValue]
+        return { ...current, [questionId]: updated }
+      } else {
+        return { ...current, [questionId]: optionValue }
+      }
+    })
+  }
+
+  const handleShortAnswerChange = (questionId: string, answer: string) => {
+    setShortAnswers((current) => ({
       ...current,
-      [questionId]: optionId,
+      [questionId]: answer,
     }))
   }
 
   const buildAnswers = useCallback((): QuizAnswerSubmission[] => {
-    return Object.entries(selectedOptions).map(([questionId, selectedOptionId]) => ({
-      question_id: questionId,
-      selected_option_ids: [selectedOptionId],
-    }))
-  }, [selectedOptions])
+    const answers: QuizAnswerSubmission[] = []
+
+    Object.entries(selectedOptions).forEach(([questionId, value]) => {
+      if (value && (Array.isArray(value) ? value.length > 0 : true)) {
+        answers.push({
+          question_id: questionId,
+          selected_option_ids: Array.isArray(value) ? value : [value],
+        })
+      }
+    })
+
+    Object.entries(shortAnswers).forEach(([questionId, answer]) => {
+      if (answer.trim()) {
+        answers.push({
+          question_id: questionId,
+          short_answer: answer,
+        })
+      }
+    })
+
+    return answers
+  }, [selectedOptions, shortAnswers])
 
   const handleSubmit = useCallback(async (autoSubmitted: boolean) => {
     await onSubmit({
@@ -113,28 +162,65 @@ export function QuizForm({ quiz, accommodationMode = false, onSubmit, isSubmitti
         </div>
       ) : null}
 
-      {quiz.questions.map((question, questionIndex) => (
-        <fieldset key={question.id} className="space-y-3 rounded-lg border p-4">
-          <legend className="px-1 font-medium">
-            {questionIndex + 1}. {question.question_text}
-          </legend>
+      {quiz.questions.map((question, questionIndex) => {
+        const q = question as Question
+        const questionText = 'question' in q ? q.question : (question as any).question_text
+        const optionType = 'type' in q ? q.type : (question as any).type
+        const optionsStr = 'options' in q && typeof q.options === 'string' ? q.options : ''
+        const optionsList = optionsStr ? parseOptions(optionsStr) : ((question as any).options ?? [])
+        const isMultiSelect = optionType === 'multiple_select'
+        const isShortAnswer = optionType === 'short_answer'
 
-          <div className="space-y-2">
-            {question.options?.map((option) => (
-              <label key={option.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name={question.id}
-                  value={option.id}
-                  checked={selectedOptions[question.id] === option.id}
-                  onChange={() => handleOptionChange(question.id, option.id)}
-                />
-                <span>{option.option_text}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+        return (
+          <fieldset key={question.id} className="space-y-3 rounded-lg border p-4">
+            <legend className="px-1 font-medium">
+              {questionIndex + 1}. {questionText}
+            </legend>
+
+            {isShortAnswer ? (
+              <Textarea
+                placeholder="Enter your answer..."
+                value={shortAnswers[question.id] ?? ''}
+                onChange={(e) => handleShortAnswerChange(question.id, e.target.value)}
+                className="min-h-[100px]"
+              />
+            ) : Array.isArray(optionsList) && optionsList.length > 0 ? (
+              <div className="space-y-2">
+                {optionsList.map((option, optionIndex) => {
+                  const optionId = `${question.id}-opt-${optionIndex}`
+                  const isSelected = isMultiSelect
+                    ? Array.isArray(selectedOptions[question.id]) &&
+                      (selectedOptions[question.id] as string[]).includes(option)
+                    : selectedOptions[question.id] === option
+
+                  return isMultiSelect ? (
+                    <label key={optionId} className="flex items-center gap-2 text-sm">
+                      <Checkbox
+                          id={optionId}
+                          checked={isSelected}
+                          onChange={() => handleOptionChange(question.id, option, true)}
+                        />
+                      <span>{option}</span>
+                    </label>
+                  ) : (
+                    <label key={optionId} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="radio"
+                        id={optionId}
+                        name={question.id}
+                        value={option}
+                        checked={isSelected}
+                        onChange={() => handleOptionChange(question.id, option, false)}
+                      />
+                      <span>{option}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            ) : null}
+          </fieldset>
+        )
+      })}
 
       <div className="flex justify-end">
         <Button type="submit" disabled={Boolean(isSubmitting)}>

@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/api-client'
-import type { QuizAttempt, QuizDetail } from '@/types/api'
+import type { QuizAttempt, QuizDetail, Question } from '@/types/api'
 
 export interface QuizAnswerSubmission {
   question_id: string
@@ -22,6 +22,19 @@ export interface SubmitAttemptResponse {
   total_questions: number
 }
 
+/**
+ * Response from creating a new quiz attempt. The server returns the
+ * attempt metadata along with the set of questions that the learner
+ * should answer. Previously we only returned the attempt, but the
+ * client needs the questions in order to render the form when the
+ * quiz is started (the initial `/quizzes/{id}` call only returns
+ * metadata and may omit the questions until an attempt exists).
+ */
+export interface StartAttemptResponse {
+  attempt: QuizAttempt
+  questions: Question[]
+}
+
 export const quizzesApi = {
   /** Fetches quiz detail including questions and attempt metadata. */
   getQuiz: async (quizId: string): Promise<QuizDetail> => {
@@ -30,8 +43,8 @@ export const quizzesApi = {
   },
 
   /** Starts a new attempt for a quiz. */
-  startAttempt: async (quizId: string): Promise<QuizAttempt> => {
-    const response = await apiRequest<QuizAttempt>('post', `/quizzes/${quizId}/attempts`)
+  startAttempt: async (quizId: string): Promise<StartAttemptResponse> => {
+    const response = await apiRequest<StartAttemptResponse>('post', `/quizzes/${quizId}/attempts`)
     return response.data!
   },
 

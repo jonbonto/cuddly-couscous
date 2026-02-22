@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { learnApi } from '@/lib/api/learn'
 import { CourseSidebar } from '@/components/learn/CourseSidebar'
 import { QuizList } from '@/components/learn/QuizList'
@@ -17,6 +17,9 @@ export default function LearnPage() {
   const [overview, setOverview] = useState<CourseOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const search = useSearchParams()
+  const recentQuizParam = search?.get('recentQuiz')
+  const recentScoreParam = search?.get('recentScore')
 
   useEffect(() => {
     if (courseId) {
@@ -69,6 +72,11 @@ export default function LearnPage() {
 
   const { course, modules, progress, next_lesson: nextLesson } = overview
 
+  // If the course overview was opened with query params from a recent quiz
+  // submission, find the matching quiz and surface the score inline.
+  const recentQuizId = recentQuizParam ?? undefined
+  const recentScore = recentScoreParam ? Number(recentScoreParam) : undefined
+
   return (
     <div className="flex min-h-screen">
       <CourseSidebar
@@ -107,7 +115,7 @@ export default function LearnPage() {
             </CardContent>
           </Card>
 
-          <QuizList courseId={course.id} quizzes={overview.quizzes} />
+          <QuizList courseId={course.id} quizzes={overview.quizzes} recentQuizId={recentQuizId} recentScore={recentScore} />
         </div>
       </div>
     </div>

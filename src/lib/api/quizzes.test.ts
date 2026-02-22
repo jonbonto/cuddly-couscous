@@ -33,7 +33,7 @@ describe('quizzesApi', () => {
     expect(result).toEqual(quiz)
   })
 
-  it('should start a quiz attempt', async () => {
+  it('should start a quiz attempt and return questions', async () => {
     const attempt = {
       id: 'attempt-1',
       user_id: 'user-1',
@@ -41,13 +41,46 @@ describe('quizzesApi', () => {
       score: null,
       started_at: '2026-02-16T00:00:00Z',
     }
+    const questions = [
+      {
+        id: 2,
+        quiz_id: 'quiz-1',
+        type: 'multiple_choice',
+        question: 'Question 1',
+        options: '["A","B","C","Dengan Ini salah"]',
+        points: 5,
+        order: 1,
+        created_at: '2026-02-16T00:00:00Z',
+      },
+      {
+        id: 3,
+        quiz_id: 'quiz-1',
+        type: 'true_false',
+        question: 'True or False',
+        options: '["True","False"]',
+        points: 5,
+        order: 2,
+        created_at: '2026-02-16T00:00:00Z',
+      },
+      {
+        id: 4,
+        quiz_id: 'quiz-1',
+        type: 'multiple_select',
+        question: 'Select 2',
+        options: '["1","2","3"]',
+        points: 10,
+        order: 3,
+        created_at: '2026-02-16T00:00:00Z',
+      },
+    ]
 
-    mockedApiRequest.mockResolvedValueOnce({ success: true, data: attempt })
+    mockedApiRequest.mockResolvedValueOnce({ success: true, data: { attempt, questions } })
 
     const result = await quizzesApi.startAttempt('quiz-1')
 
     expect(mockedApiRequest).toHaveBeenCalledWith('post', '/quizzes/quiz-1/attempts')
-    expect(result).toEqual(attempt)
+    expect(result.questions).toEqual(questions)
+    expect(result.attempt).toEqual(attempt)
   })
 
   it('should submit attempt when timer expires (auto submit edge case)', async () => {

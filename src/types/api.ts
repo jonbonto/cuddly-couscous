@@ -228,7 +228,7 @@ export interface Quiz {
 }
 
 export interface QuizDetail extends Quiz {
-  questions: QuizQuestionDetail[]
+  questions: QuizQuestionDetail[] | Question[]
   attempt_count?: number
   can_attempt: boolean
 }
@@ -247,11 +247,13 @@ export interface QuizQuestionDetail {
 export interface Question {
   id: string
   quiz_id: string
-  question_text: string
+  question: string
   type: QuestionType
   points: number
   order: number
-  options?: QuestionOption[]
+  /** Options are JSON-encoded as a string array from the API, e.g. '["A","B","C"]' */
+  options: string
+  created_at?: string
 }
 
 export interface QuestionOption {

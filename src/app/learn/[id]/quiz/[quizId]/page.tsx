@@ -68,8 +68,9 @@ export default function QuizPage() {
     setErrorMessage(null)
 
     try {
-      const attempt = await quizzesApi.startAttempt(quizId)
+      const { attempt, questions } = await quizzesApi.startAttempt(quizId)
       setAttemptId(attempt.id)
+      setQuiz((prev) => prev ? { ...prev, questions, can_attempt: true } : null) // update quiz with questions to render form
     } catch (err) {
       console.error('Failed to start attempt:', err)
       setErrorMessage('Unable to start quiz attempt')
@@ -111,7 +112,18 @@ export default function QuizPage() {
             </p>
 
             <div className="flex gap-3">
-              <Button onClick={() => router.push(`/learn/${courseId}`)}>Back to course</Button>
+              <Button
+                onClick={() => {
+                  // forward the recent quiz result to the course overview via query params
+                  const score = (result as any)?.score ?? undefined
+                  const qParam = encodeURIComponent(String(quizId))
+                  const sParam = encodeURIComponent(String(score ?? ''))
+                  router.push(`/learn/${courseId}${score != null ? `?recentQuiz=${qParam}&recentScore=${sParam}` : ''}`)
+                }}
+              >
+                Back to course
+              </Button>
+
               <Button variant="outline" onClick={() => router.push(`/learn/${courseId}/lesson/${quiz.lesson_id}`)}>
                 Back to lesson
               </Button>
