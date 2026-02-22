@@ -18,7 +18,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      {/* the dev overlay/nextjs runtime adds a `cz-shortcut-listen` attribute to
+          <body> when running in development. React warns about the mismatch during
+          hydration if our client render doesn't also include it, so we forward the
+          attribute here. it's essentially a no-op in production. */}
+      <body
+        className={inter.className}
+        {...{'cz-shortcut-listen': ''} as any} // TS doesn't know about the custom attr
+      >
         <div className="flex min-h-screen flex-col">
           <MainNav />
           <main className="flex-1">{children}</main>

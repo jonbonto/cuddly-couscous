@@ -13,8 +13,7 @@ export const enrollmentsApi = {
     if (!options?.includeCourse) return response
 
     // best-effort: fetch course details for enrollments missing `course`
-    const paginated = response.data ?? { data: [] }
-    const enrollments = paginated.data ?? []
+    const enrollments = response.data ?? [] 
 
     const enriched = await Promise.all(
       enrollments.map(async (enr) => {
@@ -29,7 +28,7 @@ export const enrollmentsApi = {
       })
     )
 
-    return { ...response, data: { ...paginated, data: enriched } }
+    return { ...response, data: enriched }
 
   },
 
